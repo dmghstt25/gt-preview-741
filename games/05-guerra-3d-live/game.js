@@ -1,22 +1,46 @@
 'use strict';
 // ===== game.js: sound, fx, combat loop, scorestreaks =====
-const Snd={ctx:null,on:P.get('mute')!=='1',last:{},
- init(){if(this.ctx)return;try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();this.m=this.ctx.createGain();this.m.gain.value=.5;const c=this.ctx.createDynamicsCompressor();this.m.connect(c);c.connect(this.ctx.destination);}catch(e){}},
- ok(k,gap){if(!this.on||!this.ctx||this.ctx.state!=='running')return false;const n=performance.now();if(this.last[k]&&n-this.last[k]<gap)return false;this.last[k]=n;return true;},
- tone(f1,f2,d,type,v,delay){const c=this.ctx,t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(lp);lp.connect(g);g.connect(this.m);o.start(t);o.stop(t+d+.02);},
- noise(d,v,freq){const c=this.ctx,b=c.createBuffer(1,c.sampleRate*d,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=freq;g.gain.value=v;s.connect(f);f.connect(g);g.connect(this.m);s.start();},
- play(k){if(!this.ok(k,{pew:70,pop:60,bark:180,hit:90,drone:900}[k]||40))return;
-  if(k==='pew')this.tone(rand(700,900),220,.07,'triangle',.05);
-  else if(k==='hit')this.tone(300,120,.06,'sine',.05);
-  else if(k==='pop')this.tone(420,900,.09,'sine',.12);
-  else if(k==='boom'){this.noise(.7,.5,700);this.tone(130,38,.5,'sine',.5);}
-  else if(k==='throw')this.tone(300,700,.18,'sine',.08);
-  else if(k==='bark'){this.tone(620,360,.08,'sawtooth',.09);this.tone(560,330,.08,'sawtooth',.08,.12);}
-  else if(k==='heal')[660,880,1180].forEach((f,i)=>this.tone(f,f*1.01,.18,'sine',.12,i*.09));
-  else if(k==='drone')this.tone(170,190,1,'sawtooth',.03);
-  else if(k==='win')[523,659,784,1046].forEach((f,i)=>this.tone(f,f,.25,'triangle',.12,i*.12));
-  else if(k==='join')this.tone(880,1320,.12,'sine',.08);}};
-addEventListener('pointerdown',()=>{Snd.init();Snd.ctx&&Snd.ctx.resume();});
+// ===== AudioEngine: real recorded SFX (sfx/*.mp3) -> AudioBuffers -> gain buses -> compressor -> master =====
+const Snd={ctx:null,on:P.get('mute')!=='1',last:{},buf:{},ready:false,loaded:0,failed:[],voices:0,maxVoices:28,droneSeen:-1e9,loops:{},
+ FILES:['rifle','minigun','shotgun','ak','dogs','drone','explosion','rain','ambience_day','ambience_night','cheer','heal'],
+ WPN:['rifle','minigun','shotgun','ak'],
+ VOL:{rifle:.42,minigun:.36,shotgun:.85,ak:.6,dogs:.8,explosion:1,cheer:.55,heal:.7},
+ init(){if(this.ctx)return this.ctx;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;const c=this.ctx=new AC();
+   this.m=c.createGain();this.m.gain.value=this.on?.8:0;const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=8;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.2;
+   this.m.connect(comp);comp.connect(c.destination);this.sfx=c.createGain();this.sfx.gain.value=1;this.sfx.connect(this.m);this.amb=c.createGain();this.amb.gain.value=1;this.amb.connect(this.m);
+   this.load();}catch(e){this.ctx=null;}return this.ctx;},
+ prefetch(){if(this.raw)return;this.raw={};this.FILES.forEach(n=>{this.raw[n]=fetch('sfx/'+n+'.mp3').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer();}).catch(e=>null);});},
+ load(){const c=this.ctx;this.prefetch();this.pending=Promise.all(this.FILES.map(n=>this.raw[n].then(ab=>{if(!ab)throw new Error('fetch');return new Promise((res,rej)=>{const p=c.decodeAudioData(ab,res,rej);if(p&&p.catch)p.catch(rej);});})
+   .then(b=>{this.buf[n]=b;this.loaded++;}).catch(e=>{this.failed.push(n);}))).then(()=>{this.ready=true;this.startLoops();});return this.pending;},
+ unlock(){const c=this.init();if(c&&c.state!=='running')c.resume().catch(()=>{});},
+ setOn(v){this.on=v;const c=this.ctx;if(!c)return;const t=c.currentTime;this.m.gain.cancelScheduledValues(t);this.m.gain.setValueAtTime(this.m.gain.value,t);this.m.gain.linearRampToValueAtTime(v?.8:0,t+.25);},
+ live(){return this.on&&this.ctx&&this.ctx.state==='running';},
+ gap(k,ms){const n=performance.now();if(this.last[k]&&n-this.last[k]<ms)return false;this.last[k]=n;return true;},
+ one(n,vol,rate,delay){const b=this.buf[n];if(!b||!this.live()||this.voices>=this.maxVoices)return;try{const c=this.ctx,s=c.createBufferSource(),g=c.createGain();
+   s.buffer=b;s.playbackRate.value=rate||1;g.gain.value=(vol??1)*(this.VOL[n]??1);s.connect(g);g.connect(this.sfx);this.voices++;s.onended=()=>{this.voices--;try{g.disconnect();}catch(e){}};s.start(c.currentTime+(delay||0));}catch(e){}},
+ shot(ti){const n=this.WPN[ti]||'rifle';if(!this.gap('w'+ti,n==='minigun'?55:n==='shotgun'?120:70))return;
+   // fewer voices when the firefight is dense, so overlapping bursts never pile up / clip
+   const busy=this.voices>16?.6:1;this.one(n,rand(.85,1)*busy,rand(.94,1.06));},
+ startLoops(){const c=this.ctx;if(!c)return;for(const n of ['drone','rain','ambience_day','ambience_night']){const b=this.buf[n];if(!b||this.loops[n])continue;try{
+   const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g);g.connect(this.amb);s.start();this.loops[n]={s,g,v:0};}catch(e){}}},
+ fadeLoop(n,target,tc){const L=this.loops[n];if(!L||Math.abs(L.v-target)<.002)return;L.v=target;const t=this.ctx.currentTime;try{L.g.gain.cancelScheduledValues(t);L.g.gain.setTargetAtTime(target,t,tc);}catch(e){}},
+ tick(){if(!this.ctx||!this.ready)return;try{
+   const night=typeof presetAt==='function'?clamp(presetAt().reduce((s,[p,w])=>s+p.lamp*w,0),0,1):0,rl=typeof Sky!=='undefined'?Sky.rainL:0;
+   this.fadeLoop('ambience_day',.22*(1-night)*(1-rl*.6),1.2);this.fadeLoop('ambience_night',.26*night*(1-rl*.5),1.2);
+   this.fadeLoop('rain',.5*clamp(rl,0,1),.8);this.fadeLoop('drone',performance.now()-this.droneSeen<300?.45:0,.35);}catch(e){}},
+ play(k){if(!this.live())return;
+  if(k==='pew'){if(this.gap('dronegun',90))this.one('rifle',.45,rand(1.05,1.15));}
+  else if(k==='boom'){if(this.gap(k,60))this.one('explosion',rand(.9,1),rand(.94,1.04));}
+  else if(k==='pop'){if(this.gap(k,200))this.one('explosion',.55,.8);}
+  else if(k==='bark'){if(this.gap(k,1500))this.one('dogs',1,rand(.95,1.05));}
+  else if(k==='heal'){if(this.gap(k,200))this.one('heal',1,1);}
+  else if(k==='drone')this.droneSeen=performance.now();
+  else if(k==='win'){if(this.gap('cheer',300)){this.one('cheer',1,1);this.one('cheer',.7,.92,.35);}}
+  else if(k==='join'){if(this.gap('cheer',900))this.one('cheer',.55,rand(.97,1.08));}}};
+// 'hit' and 'throw' stay silent on purpose (the real gunshots + explosion carry the scene)
+Snd.prefetch();setInterval(()=>Snd.tick(),120);
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>Snd.unlock(),{passive:true}));
+window.Snd=Snd;
 // fx sprites
 const fx=[];
 function sprite(o){if(fx.length>500)return;const m=new THREE.SpriteMaterial({map:o.tex||TX.soft,color:o.color??0xffffff,transparent:true,opacity:o.op??1,depthWrite:false,blending:o.add?THREE.AdditiveBlending:THREE.NormalBlending});
@@ -47,7 +71,7 @@ function fire(c,mult){const wp=WPN[c.ti],t=c.target;if(t<0||chars[t].dead)return
   if(tc.bhp>0&&(!exposed||Math.random()<.3)){to=barrierW(t);bar=true;}else to=charW(t);
   if(wp.pel)to.add(new V3(rand(-.4,.4),rand(-.3,.3),rand(-.4,.4)));
   const dmg=wp.d*(mult||1);shoot(from,to,c.ti,p=>{spark(p);bar?damage(t,0,dmg*1.2):damage(t,dmg,0);});}
- Snd.play('pew');const f=new THREE.Sprite(flashM);f.position.copy(from);f.scale.setScalar(rand(.5,.8));scene.add(f);setTimeout(()=>scene.remove(f),55);c.w.position.z=.34;}
+ Snd.shot(c.ti);const f=new THREE.Sprite(flashM);f.position.copy(from);f.scale.setScalar(rand(.5,.8));scene.add(f);setTimeout(()=>scene.remove(f),55);c.w.position.z=.34;}
 // character AI: crouch -> peek -> burst -> crouch
 const tmpV=new V3();
 function applyPose(c){c.legs.scale.y=1-.5*c.crouch;c.up.position.y=-.26*c.crouch;c.head.position.y=1.32+Math.sin(performance.now()/300+c.ti)*.015;}

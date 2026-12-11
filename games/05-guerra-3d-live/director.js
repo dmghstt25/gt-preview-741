@@ -81,7 +81,7 @@ mkBtns($('#acts'),[['❤️ Curar','heal'],['💣 Granada','grenade'],['🏃 Ava
 const camV=['auto','t0','t1','t2','t3','geral'],cb=mkBtns($('#camSeg'),[['Auto','auto'],['T1','t0'],['T2','t1'],['T3','t2'],['T4','t3'],['Geral','geral']],(v,b)=>{Cam.mode=v;Cam.focus=null;nextShot();mark(cb,b);});(cb[camV.indexOf(Cam.mode)]||cb[0]).classList.add('on');
 const skyV=['auto','dia','tarde','noite'],sb=mkBtns($('#timeSeg'),[['Auto','auto'],['☀️ Dia','dia'],['🌇 Tarde','tarde'],['🌙 Noite','noite']],(v,b)=>{Sky.mode=v;mark(sb,b);});(sb[skyV.indexOf(Sky.mode)]||sb[0]).classList.add('on');
 const rb=$('#rainBtn'),rbTxt=()=>rb.textContent='🌧 Chuva: '+(Sky.rainAuto?'auto':Sky.rain?'on':'off');rbTxt();rb.onclick=()=>{if(Sky.rainAuto){Sky.rainAuto=false;Sky.rain=true;}else if(Sky.rain)Sky.rain=false;else Sky.rainAuto=true;rbTxt();};
-$('#sndBtn').onclick=e=>{Snd.on=!Snd.on;Snd.init();e.target.textContent='🔊 Som: '+(Snd.on?'on':'off');e.target.classList.toggle('on',Snd.on);};
+$('#sndBtn').onclick=e=>{Snd.unlock();Snd.setOn(!Snd.on);e.target.textContent='🔊 Som: '+(Snd.on?'on':'off');e.target.classList.toggle('on',Snd.on);};
 const setLive=v=>{document.body.classList.toggle('live',v);setTimeout(resize,30);};$('#liveBtn').onclick=()=>setLive(true);$('#exitLive').onclick=()=>setLive(false);
 addEventListener('keydown',e=>{if(e.key==='Escape')setLive(false);});let mt;addEventListener('mousemove',()=>{document.body.classList.add('mouse');clearTimeout(mt);mt=setTimeout(()=>document.body.classList.remove('mouse'),2000);});
 $('#resetBtn').onclick=()=>newRound();if(P.get('live')==='1')setLive(true);
