@@ -3,72 +3,73 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#05060c">
+<meta name="theme-color" content="#FBF6EE">
 <title>Pixel Arcade · 9:16</title>
 <meta name="description" content="Jogos satisfatórios 9:16 prontos pra gravar Shorts, Reels e TikTok.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305060c'/%3E%3Crect x='10' y='10' width='20' height='20' fill='%23ec4899'/%3E%3Crect x='34' y='10' width='20' height='20' fill='%2322d3ee'/%3E%3Crect x='10' y='34' width='20' height='20' fill='%23eab308'/%3E%3Crect x='34' y='34' width='20' height='20' fill='%238b5cf6'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FBF6EE'/%3E%3Ccircle cx='22' cy='22' r='10' fill='%23E95D4E'/%3E%3Ccircle cx='42' cy='22' r='10' fill='%233B7BE3'/%3E%3Ccircle cx='22' cy='42' r='10' fill='%232B9E6B'/%3E%3Ccircle cx='42' cy='42' r='10' fill='%23F0A52B'/%3E%3C/svg%3E">
 <style>
-  :root{--bg:#05060c;--line:rgba(255,255,255,.09);--txt:#eef0ff;--muted:#8b90b5}
+  :root{--bg:#FBF6EE;--bg2:#F7F0E4;--card:#FFFBF4;--cream:#F3EBDC;--line:rgba(120,90,50,.14);--txt:#2B2623;--muted:#8A7F72;--coral:#E95D4E;--blue:#3B7BE3;--green:#2B9E6B;--amber:#F0A52B}
   *{box-sizing:border-box}
   html,body{margin:0}
-  body{background:radial-gradient(900px 600px at 10% -10%,rgba(236,72,153,.18),transparent 60%),radial-gradient(900px 600px at 95% 0%,rgba(34,211,238,.14),transparent 60%),radial-gradient(900px 700px at 50% 110%,rgba(139,92,246,.16),transparent 60%),var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
-  .wrap{max-width:1200px;margin:0 auto;padding:44px 20px 70px}
+  body{background:radial-gradient(900px 600px at 10% -10%,rgba(240,165,43,.12),transparent 60%),radial-gradient(900px 600px at 95% 0%,rgba(59,123,227,.08),transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed;color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+  .wrap{max-width:1200px;margin:0 auto;padding:48px 20px 72px}
   header{text-align:center;margin-bottom:34px}
-  .logo{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:#f0abfc;border:1px solid rgba(240,171,252,.3);padding:6px 14px;border-radius:999px;background:rgba(217,70,239,.08)}
-  h1{margin:16px 0 8px;font-size:clamp(34px,7vw,64px);font-weight:900;letter-spacing:-.03em;line-height:1;background:linear-gradient(90deg,#f472b6,#c084fc,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(192,132,252,.35))}
-  h1 small{font-size:.38em;letter-spacing:.06em;color:#fff;-webkit-text-fill-color:#fff;opacity:.8;font-weight:800;margin-left:6px}
+  .logo{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);padding:8px 16px;border-radius:999px;background:var(--card);box-shadow:0 2px 0 rgba(120,90,50,.12),0 10px 22px rgba(120,90,50,.12),inset 0 1px 0 #fff}
+  .logo i{width:9px;height:9px;border-radius:50%;background:var(--coral);box-shadow:inset -1px -2px 0 rgba(0,0,0,.18)}
+  h1{margin:18px 0 8px;font-size:clamp(34px,7vw,62px);font-weight:900;letter-spacing:-.03em;line-height:1;color:var(--txt)}
+  h1 small{font-size:.38em;letter-spacing:.04em;color:var(--coral);font-weight:800;margin-left:6px}
   .subtitle{margin:0 auto;max-width:560px;color:var(--muted);font-size:clamp(14px,2.4vw,17px);line-height:1.5}
-  .counter{display:inline-flex;align-items:center;gap:10px;margin-top:20px;padding:9px 18px;border-radius:999px;font-weight:800;font-size:15px;background:rgba(34,197,94,.1);border:1px solid rgba(74,222,128,.35);color:#bbf7d0}
-  .counter i{width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 12px #4ade80;animation:blink 1.6s infinite}
-  @keyframes blink{50%{opacity:.35}}
-  h2{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin:38px 4px 14px;font-weight:800}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
-  .card{position:relative;display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:20px;text-decoration:none;color:inherit;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line)}
-  .card.live{border:1.5px solid var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.03) inset,0 0 26px color-mix(in srgb,var(--c) 28%,transparent);transition:transform .15s,box-shadow .2s}
-  .card.live:hover{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(255,255,255,.06) inset,0 0 44px color-mix(in srgb,var(--c) 50%,transparent)}
-  .badge{height:116px;border-radius:14px;background:#000;border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .counter{display:inline-flex;align-items:center;gap:10px;margin-top:20px;padding:10px 18px;border-radius:999px;font-weight:800;font-size:15px;background:var(--card);color:var(--txt);box-shadow:0 2px 0 rgba(120,90,50,.12),0 10px 22px rgba(120,90,50,.12),inset 0 1px 0 #fff}
+  .counter i{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:inset -1px -2px 0 rgba(0,0,0,.2)}
+  h2{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:40px 4px 16px;font-weight:800}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+  .card{position:relative;display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:26px;text-decoration:none;color:inherit;background:var(--card);box-shadow:0 3px 0 rgba(120,90,50,.10),0 16px 34px rgba(120,90,50,.14),inset 0 1px 0 #fff}
+  .card.live{transition:transform .18s ease,box-shadow .18s ease}
+  .card.live:hover{transform:translateY(-5px);box-shadow:0 5px 0 rgba(120,90,50,.10),0 24px 44px rgba(120,90,50,.20),inset 0 1px 0 #fff}
+  .card.live:active{transform:translateY(-1px)}
+  .badge{height:124px;border-radius:20px;background:linear-gradient(180deg,#F7EFE1,#F1E7D4);box-shadow:inset 0 3px 8px rgba(120,90,50,.16),inset 0 -1px 0 #fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .badge svg{height:100%;width:auto;padding:8px}
-  .card.live .badge{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 22%,#000),#000 75%)}
-  .num{font-size:12px;font-weight:900;letter-spacing:.2em;color:var(--c,#8b90b5)}
-  .meta h3{margin:3px 0 6px;font-size:19px;font-weight:900;letter-spacing:-.01em}
+  .num{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:22px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:900;letter-spacing:.08em;color:#fff;background:var(--c,#B9AE9F);box-shadow:0 2px 0 rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.35)}
+  .meta h3{margin:9px 0 6px;font-size:19px;font-weight:900;letter-spacing:-.01em;color:var(--txt)}
   .meta p{margin:0;font-size:13.5px;line-height:1.45;color:var(--muted)}
-  .cta{margin-top:auto;align-self:flex-start;font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#05060c;background:var(--c);padding:9px 16px;border-radius:999px}
-  .card.soon{opacity:.5;filter:saturate(.5);border-style:dashed;cursor:default}
-  .card.soon .badge{height:70px}
-  .q{font-size:30px;font-weight:900;color:rgba(255,255,255,.22);letter-spacing:.04em}
-  .pill{margin-top:auto;align-self:flex-start;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);padding:6px 12px;border-radius:999px}
-  .soon .num{color:var(--muted)}
-  footer{margin-top:46px;text-align:center;color:#5d6288;font-size:12.5px}
+  .cta{margin-top:auto;align-self:flex-start;font-weight:900;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--c);padding:10px 18px;border-radius:999px;box-shadow:0 4px 0 color-mix(in srgb,var(--c) 70%,#000),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .12s,box-shadow .12s}
+  .card.live:hover .cta{transform:translateY(-1px)}
+  .card.soon{background:rgba(255,251,244,.6);box-shadow:inset 0 0 0 1.5px rgba(120,90,50,.14);cursor:default}
+  .card.soon .badge{height:70px;box-shadow:inset 0 2px 6px rgba(120,90,50,.10)}
+  .q{font-size:28px;font-weight:900;color:rgba(120,90,50,.28);letter-spacing:.04em}
+  .pill{margin-top:auto;align-self:flex-start;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--cream);padding:7px 13px;border-radius:999px}
+  .soon .num{background:#C9BEAE}
+  footer{margin-top:48px;text-align:center;color:var(--muted);font-size:12.5px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <span class="logo">Pixel Arcade</span>
+    <span class="logo"><i></i>Pixel Arcade</span>
     <h1>Pixel Arcade<small>· 9:16</small></h1>
     <p class="subtitle">Jogos satisfatórios 9:16 prontos pra gravar Shorts, Reels e TikTok</p>
     <div class="counter"><i></i><span id="count">4 / 15 jogos no ar</span></div>
   </header>
   <h2>No ar agora</h2>
   <main class="grid" id="live">
-    <a class="card live" href="./games/01-guerra-territorio/" style="--c:#ef4444;--c2:#3b82f6">
-      <div class="badge"><svg viewBox="0 0 80 80" aria-hidden="true"><rect x="6" y="6" width="34" height="34" fill="#ef4444" opacity=".9"/><rect x="40" y="6" width="34" height="34" fill="#3b82f6" opacity=".9"/><rect x="6" y="40" width="34" height="34" fill="#22c55e" opacity=".9"/><rect x="40" y="40" width="34" height="34" fill="#eab308" opacity=".9"/><circle cx="40" cy="40" r="13" fill="#fff"/></svg></div>
-      <div class="meta"><span class="num">01</span><h3>Batalha de Bases Épica</h3><p>Rastros neon, barreiras destrutíveis, 9 superpoderes, sobrevidas e slow-mo nos nocautes.</p></div>
+    <a class="card live" href="./games/01-guerra-territorio/" style="--c:#E95D4E">
+      <div class="badge"><svg viewBox="0 0 80 80" aria-hidden="true"><defs><radialGradient id="g1" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect x="6" y="8" width="32" height="32" rx="12" fill="#E95D4E"/><rect x="42" y="8" width="32" height="32" rx="12" fill="#3B7BE3"/><rect x="6" y="44" width="32" height="32" rx="12" fill="#2B9E6B"/><rect x="42" y="44" width="32" height="32" rx="12" fill="#F0A52B"/><circle cx="40" cy="42" r="14" fill="#FFFBF4"/><circle cx="40" cy="42" r="14" fill="url(#g1)"/><circle cx="35" cy="39" r="2.2" fill="#2B2623"/><circle cx="45" cy="39" r="2.2" fill="#2B2623"/><path d="M35 46 Q40 50 45 46" stroke="#2B2623" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+      <div class="meta"><span class="num">01</span><h3>Guerra de Territórios</h3><p>4 bolinhas, 4 cantos e quique exato. Barreiras, vidas e power-ups simples — sobra só um.</p></div>
       <span class="cta">Jogar ▶</span>
     </a>
-    <a class="card live" href="./games/02-funil-neon/" style="--c:#ec4899;--c2:#22e57a">
-      <div class="badge"><svg viewBox="0 0 80 80" aria-hidden="true"><rect x="4" y="4" width="72" height="72" fill="#000"/><path d="M8 20 L52 28 M72 44 L28 52" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><rect x="30" y="68" width="20" height="6" fill="#22e57a"/><rect x="36" y="6" width="10" height="10" fill="none" stroke="#ff2d95" stroke-width="2.5" transform="rotate(20 41 11)"/><rect x="18" y="32" width="8" height="8" fill="none" stroke="#00e5ff" stroke-width="2"/><rect x="52" y="52" width="8" height="8" fill="none" stroke="#ffea00" stroke-width="2"/></svg></div>
-      <div class="meta"><span class="num">02</span><h3>Funil Neon +10</h3><p>Cada fuga no verde solta mais 10 neons — até a tela explodir.</p></div>
+    <a class="card live" href="./games/02-funil-neon/" style="--c:#3B7BE3">
+      <div class="badge"><svg viewBox="0 0 80 80" aria-hidden="true"><defs><radialGradient id="g2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><path d="M8 18 L52 26" stroke="#3B7BE3" stroke-width="7" stroke-linecap="round"/><path d="M72 42 L28 50" stroke="#E95D4E" stroke-width="7" stroke-linecap="round"/><rect x="28" y="66" width="24" height="8" rx="4" fill="#2B9E6B"/><circle cx="40" cy="9" r="6" fill="#F0A52B"/><circle cx="40" cy="9" r="6" fill="url(#g2)"/><circle cx="18" cy="33" r="5.5" fill="#9B84D6"/><circle cx="18" cy="33" r="5.5" fill="url(#g2)"/><circle cx="56" cy="57" r="5.5" fill="#E95D4E"/><circle cx="56" cy="57" r="5.5" fill="url(#g2)"/></svg></div>
+      <div class="meta"><span class="num">02</span><h3>Funil +10</h3><p>Cada fuga no verde solta mais 10 bolinhas — até a tela encher de cor.</p></div>
       <span class="cta">Jogar ▶</span>
     </a>
-    <a class="card live" href="./games/03-espadas-giratorias/" style="--c:#8b5cf6;--c2:#22d3ee">
-      <div class="badge"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="26" cy="54" r="13" fill="#8b5cf6"/><circle cx="56" cy="26" r="13" fill="#22d3ee"/><path d="M34 44 L62 62" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M48 36 L20 18" stroke="#fde047" stroke-width="4" stroke-linecap="round"/><circle cx="41" cy="40" r="3" fill="#fff"/></svg></div>
-      <div class="meta"><span class="num">03</span><h3>Espadas Giratórias</h3><p>Lâminas de energia girando, faíscas e choques até sobrar 1.</p></div>
+    <a class="card live" href="./games/03-espadas-giratorias/" style="--c:#9B84D6">
+      <div class="badge"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="26" cy="54" r="13" fill="#9B84D6"/><circle cx="56" cy="26" r="13" fill="#3B7BE3"/><path d="M34 44 L62 62" stroke="#E95D4E" stroke-width="5" stroke-linecap="round"/><path d="M48 36 L20 18" stroke="#F0A52B" stroke-width="5" stroke-linecap="round"/><circle cx="41" cy="40" r="4" fill="#FFFBF4"/><circle cx="21" cy="49" r="3.5" fill="#fff" opacity=".5"/><circle cx="51" cy="21" r="3.5" fill="#fff" opacity=".5"/></svg></div>
+      <div class="meta"><span class="num">03</span><h3>Espadas Giratórias</h3><p>Lâminas girando e choques entre bolinhas até sobrar 1.</p></div>
       <span class="cta">Jogar ▶</span>
     </a>
-    <a class="card live" href="./games/04-aneis-giratorios/" style="--c:#d946ef;--c2:#00e5ff">
-      <div class="badge"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="9" fill="none" stroke="#00e5ff" stroke-width="3"/><circle cx="40" cy="40" r="19" fill="none" stroke="#7c4dff" stroke-width="3" stroke-dasharray="90 30"/><circle cx="40" cy="40" r="29" fill="none" stroke="#ff2d95" stroke-width="3" stroke-dasharray="140 42"/><circle cx="40" cy="40" r="36" fill="none" stroke="#ffea00" stroke-width="3" stroke-dasharray="190 36"/><circle cx="40" cy="40" r="4" fill="#fff"/></svg></div>
-      <div class="meta"><span class="num">04</span><h3>Anéis Giratórios</h3><p>7 anéis neon que quebram quando alguém escapa. Quem sai 1º vence.</p></div>
+    <a class="card live" href="./games/04-aneis-giratorios/" style="--c:#F0A52B">
+      <div class="badge"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="9" fill="none" stroke="#2B9E6B" stroke-width="5"/><circle cx="40" cy="40" r="19" fill="none" stroke="#3B7BE3" stroke-width="5" stroke-dasharray="90 30" stroke-linecap="round"/><circle cx="40" cy="40" r="29" fill="none" stroke="#E95D4E" stroke-width="5" stroke-dasharray="140 42" stroke-linecap="round"/><circle cx="40" cy="40" r="37" fill="none" stroke="#F0A52B" stroke-width="4" stroke-dasharray="190 36" stroke-linecap="round"/><circle cx="40" cy="40" r="4" fill="#2B2623"/></svg></div>
+      <div class="meta"><span class="num">04</span><h3>Anéis Giratórios</h3><p>7 anéis que quebram quando alguém escapa. Quem sai 1º vence.</p></div>
       <span class="cta">Jogar ▶</span>
     </a>
   </main>
