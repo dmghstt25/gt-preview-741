@@ -200,7 +200,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const nang = (a) => { a %= TAU; return a < 0 ? a + TAU : a; };
 const wrapPi = (a) => { a %= TAU; if (a > Math.PI) a -= TAU; if (a < -Math.PI) a += TAU; return a; };
-function spd(t){ return Math.min(600, 245 + 3.5 * t); }
+function spd(t){ return 410 + Math.min(280, t * 4.5); }
 function phaseOf(t){ return t < T_PHASE2 ? 1 : t < T_PHASE3 ? 2 : 3; }
 
 let S = null;
@@ -411,27 +411,11 @@ function updateBall(b, dt){
   const tr = b.clone ? CLONE_R : BALL_R * (p.t.giant > 0 ? GIANT_K : 1);
   b.r += (tr - b.r) * Math.min(1, 9 * dt);
 
-  // direção desejada
-  b.hunting = b.clone || p.t.hunt > 0;
-  let strength, tg;
-  if (b.hunting){ tg = nearestEnemy(b); strength = b.clone ? 3.4 : 5.2; }
-  else {
-    b.tgtT -= dt;
-    if (b.tgt < 0 || !S.players[b.tgt].alive || b.tgtT <= 0){ b.tgt = pickTarget(b); b.tgtT = rnd(2.4, 4.4); }
-    tg = b.tgt; strength = 0.5 + 0.02 * Math.min(S.t, 90);
-  }
-  if (tg >= 0){
-    const e = S.players[tg]; b.aimX = e.bx; b.aimY = e.by;
-    let ang = Math.atan2(b.vy, b.vx);
-    const want = Math.atan2(e.by - b.y, e.bx - b.x);
-    const da = wrapPi(want - ang), mt = strength * dt;
-    ang += clamp(da, -mt, mt) + rnd(-1, 1) * 0.9 * dt;
-    const sp0 = Math.hypot(b.vx, b.vy);
-    b.vx = Math.cos(ang) * sp0; b.vy = Math.sin(ang) * sp0;
-  } else b.hunting = false;
+  // movimento 100% geométrico puro (linha reta + quique exato, sem curva artificial)
+  b.hunting = false;
 
   // velocidade alvo (impulsos de choque decaem)
-  let target = spd(S.t) * (p.t.turbo > 0 ? 1.6 : 1) * (b.clone ? 1.2 : 1) * (!b.clone && p.t.giant > 0 ? 0.92 : 1);
+  let target = spd(S.t) * (p.t.turbo > 0 ? 1.6 : 1) * (p.t.hunt > 0 ? 1.35 : 1) * (b.clone ? 1.2 : 1) * (!b.clone && p.t.giant > 0 ? 0.92 : 1);
   let sp = Math.hypot(b.vx, b.vy);
   if (sp < 1){ const a = rnd(0, TAU); b.vx = Math.cos(a); b.vy = Math.sin(a); sp = 1; }
   const nsp = sp + (target - sp) * Math.min(1, 2.2 * dt);
@@ -446,7 +430,13 @@ function updateBall(b, dt){
   if (b.x > FX1 - b.r){ b.x = FX1 - b.r; b.vx = -Math.abs(b.vx); wall = true; }
   if (b.y < FY0 + b.r){ b.y = FY0 + b.r; b.vy = Math.abs(b.vy); wall = true; }
   if (b.y > FY1 - b.r){ b.y = FY1 - b.r; b.vy = -Math.abs(b.vy); wall = true; }
-  if (wall) emit("wall", { x:b.x, y:b.y, owner:b.owner, clone:b.clone });
+  if (wall){
+    const wsp = Math.hypot(b.vx, b.vy) || 1;
+    if (Math.abs(b.vx) < wsp * 0.14){ b.vx = (b.vx >= 0 ? 1 : -1) * wsp * 0.22; }
+    if (Math.abs(b.vy) < wsp * 0.14){ b.vy = (b.vy >= 0 ? 1 : -1) * wsp * 0.22; }
+    const n2 = Math.hypot(b.vx, b.vy) || 1; b.vx *= wsp / n2; b.vy *= wsp / n2;
+    emit("wall", { x:b.x, y:b.y, owner:b.owner, clone:b.clone });
+  }
 
   // bases e barreiras inimigas
   const dm = dmgOf(b);
