@@ -355,7 +355,7 @@ function genZig(){
   const n=mi(5,6), y0=mr(180,196), yEnd=mr(742,756), sp=(yEnd-y0)/n;
   let left=Math.random()<0.5;
   for(let i=0;i<n;i++){
-    const ya=y0+i*sp+mr(-4,4), yb=ya+sp*mr(0.62,0.8);
+    const ya=y0+i*sp+mr(-3,3), yb=ya+sp*mr(0.46,0.58);
     const g=gapW()+mr(0,4);
     if(left) M.segs.push(seg(L,ya,R-g,yb)); else M.segs.push(seg(R,ya,L+g,yb));
     left=!left;
@@ -370,10 +370,10 @@ function genHelix(){
   for(let i=0;i<n;i++){
     const cy=y0+(i+0.5)*(y1-y0)/n+mr(-8,8), cx=W/2+mr(-26,26);
     const blades=mpick([2,3,4]);
-    const len=mr(112,138);
+    const len=mr(150,172);
     M.spins.push({cx:cx,cy:cy,len:len,blades:blades,om:mr(1.2,2.3)*msign(),ang:mr(Math.PI*2),e:0.9,col:mpick(["#ff4fa8","#66f0ff","#ffe066"])});
     /* defletores laterais apertando a passagem */
-    const dl=mr(34,58), dd=mr(14,30), dy=mr(58,80);
+    const dl=mr(52,78), dd=mr(14,30), dy=mr(58,80);
     M.segs.push(seg(L,cy-dy,L+dl,cy-dy+dd,{col:"#c79bff"}));
     M.segs.push(seg(R,cy-dy+mr(-8,8),R-dl-mr(-6,10),cy-dy+dd,{col:"#c79bff"}));
     if(Math.random()<0.5){ const d2=mr(24,40); if(Math.random()<0.5) M.segs.push(seg(L,cy+dy*0.7,L+d2,cy+dy*0.7+mr(6,16),{col:"#c79bff"})); else M.segs.push(seg(R,cy+dy*0.7,R-d2,cy+dy*0.7+mr(6,16),{col:"#c79bff"})); }
@@ -384,15 +384,15 @@ function genHelix(){
 /* 3. Pinball Caótico */
 function genPin(){
   const M=newMap("Pinball Caótico",2);
-  const rows=mi(6,7), y0=196, yEnd=724;
+  const rows=mi(7,8), y0=186, yEnd=740;
   for(let i=0;i<rows;i++){
     const y=y0+i*(yEnd-y0)/(rows-1)+mr(-6,6);
-    const odd=i%2===1, count=odd?3:4;
+    const odd=i%2===1, count=odd?4:5;
     const r=mr(12,16);
     for(let c=0;c<count;c++){
       let x;
-      if(odd) x=L+BW*(c+1)/4+mr(-14,14);
-      else x=L+BW*(c+0.5)/4+mr(-10,10);
+      if(odd) x=L+BW*(c+1)/5+mr(-12,12);
+      else x=L+BW*(c+0.5)/5+mr(-8,8);
       M.bumpers.push({x:x,y:y,r:r,e:mr(1.0,1.15),kick:mr(50,95),col:PALETTE[(i*3+c*5)%PALETTE.length],hit:0});
     }
     if(i%2===0 && i>0){
@@ -422,13 +422,13 @@ function genHourglass(){
   const M=newMap("Ampulheta + Cruz",4);
   const necks=[mr(330,360), mr(620,650)];
   for(let k=0;k<2;k++){
-    const yn=necks[k], cx=W/2+mr(-60,60), nw=gapW()+mr(14,22);
+    const yn=necks[k], cx=W/2+mr(-50,50), nw=gapW()+mr(18,26);
     const nl=cx-nw/2, nr=cx+nw/2, topY=yn-mr(120,140), botY=yn+mr(80,100);
     M.segs.push(seg(L,topY,nl,yn,{col:"#ffe066"}));
     M.segs.push(seg(R,topY+mr(-10,10),nr,yn,{col:"#ffe066"}));
     M.segs.push(seg(nl,yn,L,botY,{col:"#ffe066"}));
     M.segs.push(seg(nr,yn,R,botY,{col:"#ffe066"}));
-    M.spins.push({cx:cx,cy:yn+mr(-4,4),len:nw/2+mr(2,6),blades:mpick([2,3]),om:mr(1.4,2.4)*msign(),ang:mr(Math.PI*2),e:0.85,col:"#ff4fa8"});
+    M.spins.push({cx:cx,cy:yn-mr(6,14),len:nw/2-mr(4,8),blades:2,om:mr(1.6,2.6)*msign(),ang:mr(Math.PI*2),e:0.7,col:"#ff4fa8"});
   }
   /* prateleira no meio pra segurar um pouco */
   if(Math.random()<0.6){ const y=mr(470,500); if(Math.random()<0.5) M.segs.push(seg(L,y,L+mr(120,170),y+mr(14,26),{col:"#c79bff"})); else M.segs.push(seg(R,y,R-mr(120,170),y+mr(14,26),{col:"#c79bff"})); }
@@ -441,7 +441,7 @@ function genPockets(){
   const tiers=4, y0=176;
   let left=Math.random()<0.5;
   for(let i=0;i<tiers;i++){
-    const y=y0+i*mr(146,154), depth=mr(50,66), reach=mr(262,300), lipH=mr(24,34);
+    const y=y0+i*mr(146,154), depth=mr(46,60), reach=mr(262,300), lipH=mr(10,16);
     if(left){
       const bx=L+reach;
       M.segs.push(seg(L,y,bx,y+depth,{col:"#66f0ff"}));
@@ -462,8 +462,8 @@ function genMill(){
   const M=newMap("Moinho Duplo",6);
   const cx1=W/2+mr(-40,40), cy1=mr(320,350), cx2=W/2+mr(-40,40), cy2=mr(610,640);
   const om=mr(1.0,1.7)*msign();
-  M.spins.push({cx:cx1,cy:cy1,len:mr(150,172),blades:mpick([2,4]),om:om,ang:mr(Math.PI*2),e:0.95,col:"#ff4fa8"});
-  M.spins.push({cx:cx2,cy:cy2,len:mr(150,172),blades:mpick([2,4]),om:-om*mr(0.9,1.2),ang:mr(Math.PI*2),e:0.95,col:"#66f0ff"});
+  M.spins.push({cx:cx1,cy:cy1,len:mr(172,192),blades:mpick([2,4]),om:om,ang:mr(Math.PI*2),e:0.95,col:"#ff4fa8"});
+  M.spins.push({cx:cx2,cy:cy2,len:mr(172,192),blades:mpick([2,4]),om:-om*mr(0.9,1.2),ang:mr(Math.PI*2),e:0.95,col:"#66f0ff"});
   /* trilhos em zigue-zague pegando e devolvendo */
   const rails=[[cy1-mr(90,110),true],[cy1+mr(80,100),false],[(cy1+cy2)/2+mr(-10,10),true],[cy2+mr(80,96),false]];
   for(const [y,lf] of rails){
@@ -518,8 +518,8 @@ function updateDyn(){
     const du = (tt/P<0.5?1:-1);
     const yL=g.y-g.tilt/2, yR=g.y+g.tilt/2;
     const yy=(x)=>yL+(yR-yL)*(x-L)/BW;
-    if(wx>L+4) DYN.push(seg(L,yL,wx,yy(wx),{col:g.col,th:3.5}));
-    if(wx+g.gap<R-4) DYN.push(seg(wx+g.gap,yy(wx+g.gap),R,yR,{col:g.col,th:3.5}));
+    if(wx>L+4){ const q=seg(L,yL,wx,yy(wx),{col:g.col,th:3.5}); q.plat=true; DYN.push(q); }
+    if(wx+g.gap<R-4){ const q=seg(wx+g.gap,yy(wx+g.gap),R,yR,{col:g.col,th:3.5}); q.plat=true; DYN.push(q); }
   }
   if(MAP.block){
     const b=MAP.block, x=b.cx+Math.sin(b.ph+b.om*t)*b.amp, vx=Math.cos(b.ph+b.om*t)*b.amp*b.om;
@@ -533,7 +533,22 @@ function reset(){
   objs=[mk(W/2+PA.rnd(-20,20),112,PA.rnd(-20,20),0,0)]; escapes=0; virt=1; spawnQ=0; t=0; flash=0; floats=[]; parts=[]; finale=false; finaleT=0; lastTop=0;
   clearTrails(); updateDyn();
 }
+/* portinha: só segura por cima; as pontas não empurram o objeto pra longe da janela */
+function collidePlat(o,s,r,e){
+  if(o.x<s.x1-2||o.x>s.x2+2) return;
+  const u=(o.x-s.x1)/(s.x2-s.x1), sy=s.y1+u*(s.y2-s.y1), rr=r+s.th;
+  if(o.y<sy && sy-o.y<rr){
+    o.y=sy-rr;
+    if(o.vy>0){
+      const vn=o.vy; o.vy=-vn*e;
+      if(vn>18 && tickLim()) PA.pluck(PA.penta(o.note+4), Math.min(1,vn/260)*0.11/Math.sqrt(1+objs.length/120), 0.5);
+    }
+    const slope=(s.y2-s.y1)/(s.x2-s.x1);
+    o.vx+=slope*60*(1/180);
+  }
+}
 function collideSeg(o,s,r,e){
+  if(s.plat) return collidePlat(o,s,r,e);
   const dx=s.x2-s.x1, dy=s.y2-s.y1, l2=dx*dx+dy*dy; if(l2<0.01) return;
   let u=((o.x-s.x1)*dx+(o.y-s.y1)*dy)/l2; u=u<0?0:u>1?1:u;
   const cx=s.x1+u*dx, cy=s.y1+u*dy, ex=o.x-cx, ey=o.y-cy, d2=ex*ex+ey*ey, rr=r+s.th;
@@ -651,15 +666,17 @@ function step(dt){
     }
     if(!isFinite(o.x)||!isFinite(o.y)){ o.x=W/2; o.y=112; o.vx=0; o.vy=0; }
     /* anti-trava: quase parado (ou tremendo no mesmo lugar) por >1,4s → pipoco suave pra cima na diagonal */
-    const mdx=o.x-o.ax, mdy=o.y-o.ay;
-    if(mdx*mdx+mdy*mdy>12*12){ o.ax=o.x; o.ay=o.y; o.still=0; }
+    const spd=Math.hypot(o.vx,o.vy);
+    if(spd>14){ o.still=0; o.ax=o.x; o.ay=o.y; o.pt=0; }
     else {
       o.still+=dt;
-      if(o.still>1.4){
+      const mdx=o.x-o.ax, mdy=o.y-o.ay;
+      if(mdx*mdx+mdy*mdy>14*14){ o.ax=o.x; o.ay=o.y; o.pt=0; } else o.pt+=dt;
+      if(o.still>1.4 || o.pt>3.2){
         const dir=PA.rnd()<0.5?-1:1;
-        const up = mode==="lento"&&first ? PA.rnd(34,52) : PA.rnd(150,230);
-        o.vx=dir*(mode==="lento"&&first?PA.rnd(18,30):PA.rnd(70,130)); o.vy=-up;
-        o.still=0; o.ax=o.x; o.ay=o.y;
+        const slow=mode==="lento"&&first;
+        o.vx=dir*(slow?PA.rnd(18,30):PA.rnd(70,130)); o.vy=-(slow?PA.rnd(34,52):PA.rnd(150,230));
+        o.still=0; o.pt=0; o.ax=o.x; o.ay=o.y;
       }
     }
   }
@@ -759,7 +776,7 @@ PA.$("btnNewMap").addEventListener("click",function(){
 });
 PA.$("selMap").addEventListener("change",function(e){ mapChoice=e.target.value; if(mapChoice!=="rand") genMap(+mapChoice); else genMap(); reset(); PA.setState("idle"); });
 PA.run(step,draw);
-window.__pa={ sim:function(n,dt){ for(let i=0;i<n;i++) step(dt||1/60); }, info:function(){ let bad=0; for(const o of objs) if(!isFinite(o.x)||!isFinite(o.y)) bad++; return {t:t,escapes:escapes,virt:virt,n:objs.length,finale:finale,bad:bad,map:MAP.name,idx:MAP.idx,first:objs[0]?{x:objs[0].x,y:objs[0].y}:null}; }, setMode:function(m){ mode=m; reset(); }, setMap:function(i){ genMap(i); reset(); }, seed:PA.setSeed, reset:reset, map:function(){ return MAP; } };
+window.__pa={ sim:function(n,dt){ for(let i=0;i<n;i++) step(dt||1/60); }, info:function(){ let bad=0; for(const o of objs) if(!isFinite(o.x)||!isFinite(o.y)) bad++; return {t:t,escapes:escapes,virt:virt,n:objs.length,finale:finale,bad:bad,map:MAP.name,idx:MAP.idx,first:objs[0]?{x:objs[0].x,y:objs[0].y}:null}; }, setMode:function(m){ mode=m; reset(); }, setMap:function(i){ genMap(i); reset(); }, seed:PA.setSeed, reset:reset, map:function(){ return MAP; }, dyn:function(){ return DYN.map(s=>[Math.round(s.x1),Math.round(s.y1),Math.round(s.x2),Math.round(s.y2),s.plat?1:0].join(",")); } };
 
 })();
 </script>

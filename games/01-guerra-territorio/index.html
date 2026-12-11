@@ -168,10 +168,10 @@ const TEAMS = [
 const names = TEAMS.map(t => t.name);
 
 const BASE_HP = 8, BRICK_HP = 2, NBRICK = 6;
-const RING_R = 76, RING_T = 14, CORE_R = 25;
+const RING_R = 96, RING_T = 18, CORE_R = 34;
 const BRICK_HALF = 27 * Math.PI / 180;         // meia-largura visual da barreira
 const BASE_POS = [[150,362],[570,362],[150,1088],[570,1088]];
-const BALL_R = 20, CLONE_R = 11, GIANT_K = 1.6, PU_R = 22;
+const BALL_R = 34, CLONE_R = 20, GIANT_K = 1.45, PU_R = 32;
 const DT = 1 / 120;
 const T_PHASE2 = 20, T_PHASE3 = 40;
 const PU_TYPES = {
@@ -223,7 +223,7 @@ function resetSim(){
   for (let i = 0; i < 4; i++){
     const p = S.players[i];
     const dx = W/2 - p.bx, dy = 720 - p.by, d = Math.hypot(dx, dy);
-    const x = p.bx + dx/d * 140, y = p.by + dy/d * 140;
+    const x = p.bx + dx/d * 158, y = p.by + dy/d * 158;
     S.balls.push(newBall(i, false, x, y, Math.atan2(dy, dx) + rnd(-0.9, 0.9), spd(0)));
   }
 }
@@ -748,12 +748,8 @@ function addDots(x, y, color, n, speed, size, max, up){
 function addRing(x, y, maxR, color, width, dur, startR){ rings.push({ x, y, r:startR || 8, maxR, color, width:width || 6, life:0, dur:dur || 0.6 }); }
 function shake(a){ shakeAmt = Math.min(34, Math.max(shakeAmt, a)); }
 function slowmo(sec){ slowUntil = Math.max(slowUntil, rt + sec); }
-function pushFeed(text, color, key, gap){
-  if (key){ if (lastFeed[key] != null && rt - lastFeed[key] < gap) return; lastFeed[key] = rt; }
-  feed.push({ text, color, t0:rt });
-  if (feed.length > 4) feed.shift();
-}
-function showBanner(text, sub, color, dur, big){ banner = { text, sub, color, t0:rt, dur:dur || 1.6, big:!!big }; }
+function pushFeed(){}
+function showBanner(){}
 const tc = (i) => TEAMS[i].color;
 
 setHandler((n, d) => {
@@ -1003,7 +999,7 @@ function drawBase(p){
     ctx.strokeStyle = "rgba(248,113,113," + (0.25 + k * 0.5) + ")"; ctx.lineWidth = 6;
     ctx.beginPath(); ctx.arc(x, y, RING_R + 24 + k * 6, 0, TAU); ctx.stroke();
     ctx.restore();
-    txt("PERIGO!", x, y - RING_R - 34, 21, "rgba(254,202,202," + (0.65 + k * 0.35) + ")", 900, "center", 4);
+
   }
   // sobrevida
   if (p.revive){
@@ -1021,10 +1017,10 @@ function drawBase(p){
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, CORE_R * cp, 0, TAU); ctx.fill();
   ctx.lineWidth = 3; ctx.strokeStyle = p.inv > 0 ? "#ffffff" : rgbaC(mixRgb(t.rgb, [255, 255, 255], 0.5), 1); ctx.stroke();
   if (p.flash > 0){ ctx.fillStyle = "rgba(255,255,255," + Math.min(0.9, p.flash * 4) + ")"; ctx.beginPath(); ctx.arc(x, y, CORE_R * cp, 0, TAU); ctx.fill(); }
-  txt(String(Math.max(0, p.hp)), x, y + 1, 26, "#0b0d1a", 900);
+  txt(String(Math.max(0, p.hp)), x, y + 1, 34, "#0b0d1a", 900);
   ctx.restore();
   if (p.revive) txt("💫", x, y - 46, 22, "#FDE047", 800);
-  txt(names[p.i], x, y + RING_R + 28, 17, rgbaT(p.i, 0.9), 800, "center", 3);
+
 }
 
 function drawPU(u){
@@ -1047,8 +1043,8 @@ function drawPU(u){
   ctx.beginPath(); ctx.arc(0, 0, PU_R + 9, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = "rgba(10,12,28,.9)"; ctx.beginPath(); ctx.arc(0, 0, PU_R, 0, TAU); ctx.fill();
   ctx.lineWidth = 3; ctx.strokeStyle = T.color; ctx.stroke();
-  txt(T.emoji, 0, 2, 25, "#fff", 700);
-  txt(T.label, 0, PU_R + 24, 12, T.color, 900, "center", 3);
+  txt(T.emoji, 0, 2, 36, "#fff", 700);
+
   ctx.restore();
 }
 
@@ -1150,7 +1146,7 @@ function drawBall(b){
     txt("💫", x + r * 0.85, y - r * 0.95, Math.max(14, r * 0.8), "#FDE047", 800);
   }
   ctx.restore();
-  if (!b.clone) txt(names[b.owner], x, y + r + 15, 13, "rgba(255,255,255,.75)", 800, "center", 3);
+
 }
 
 function drawParts(){
@@ -1343,9 +1339,9 @@ function draw(){
   drawFeedBanner();
   if (!started){
     ctx.save();
-    txt("BATALHA DE BASES", W / 2, 600, 54, "#fff", 900, "center", 10);
-    txt("ÉPICA", W / 2, 662, 54, "#FDE047", 900, "center", 10);
-    txt("quebre as barreiras · destrua o núcleo · sobreviva", W / 2, 722, 22, "rgba(226,232,240,.85)", 700, "center", 5);
+
+
+
     ctx.restore();
   }
   if (S.over && winAt >= 0) drawWinner();
