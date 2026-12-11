@@ -18,7 +18,7 @@ const TexGen=(function(){
  function once(k,f){return api.cache[k]||(api.cache[k]=f());}
 
  // ---------- MUD BATTLEFIELD GROUND ----------
- api.mud=()=>once('mud',()=>{const S=1024,L=layers(S,S,'#5b4631','#7a7a7a','#dcdcdc'),{c,h,r}=L;
+ api.mud=()=>once('mud',()=>{const S=512,L=layers(S,S,'#5b4631','#7a7a7a','#dcdcdc'),{c,h,r}=L;
   for(let i=0;i<90;i++){const x=R(0,S),y=R(0,S),rad=R(50,190);blob(c,x,y,rad,rgba(PK(['#6b543a','#4a3826','#77603f','#3f3022','#5e5a3a']),R(.3,.6)));blob(h,x,y,rad,rgba(rnd()<.5?'#a0a0a0':'#5a5a5a',R(.2,.45)));}
   // dry crusty dirt patches
   for(let i=0;i<40;i++){const x=R(0,S),y=R(0,S),rad=R(30,90);c.fillStyle=rgba('#8a7350',R(.15,.3));irregular(c,x,y,rad,.35,18);h.fillStyle='rgba(170,170,170,.35)';irregular(h,x,y,rad,.35,18);r.fillStyle='rgba(255,255,255,.4)';irregular(r,x,y,rad,.35,18);
@@ -36,19 +36,19 @@ const TexGen=(function(){
    c.fillStyle='rgba(36,30,26,.85)';irregular(c,ox,oy,rr,.25,16);h.fillStyle='#3c3c3c';irregular(h,ox,oy,rr,.25,16);r.fillStyle='#181818';irregular(r,ox,oy,rr*.92,.25,16);}
    r.fillStyle='rgba(60,60,60,.5)';irregular(r,x,y,rad*1.35,.3,16);}
   // pebbles
-  for(let i=0;i<1400;i++){const x=R(0,S),y=R(0,S),s=R(1.2,4.5),g=RI(70,140);c.fillStyle='rgb('+g+','+(g-8)+','+(g-20)+')';c.beginPath();c.ellipse(x,y,s,s*R(.6,1),R(0,3),0,7);c.fill();c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.arc(x-s*.3,y-s*.3,s*.4,0,7);c.fill();h.fillStyle='#d0d0d0';h.beginPath();h.arc(x,y,s,0,7);h.fill();}
+  for(let i=0;i<450;i++){const x=R(0,S),y=R(0,S),s=R(1.2,4.5),g=RI(70,140);c.fillStyle='rgb('+g+','+(g-8)+','+(g-20)+')';c.beginPath();c.ellipse(x,y,s,s*R(.6,1),R(0,3),0,7);c.fill();c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.arc(x-s*.3,y-s*.3,s*.4,0,7);c.fill();h.fillStyle='#d0d0d0';h.beginPath();h.arc(x,y,s,0,7);h.fill();}
   // grass tufts in clumps
-  for(let k=0;k<55;k++){const cx=R(0,S),cy=R(0,S),n=RI(8,30);for(let i=0;i<n;i++){const x=cx+R(-40,40),y=cy+R(-30,30);for(let b=0;b<7;b++){const a=-Math.PI/2+R(-.9,.9),l=R(6,16);c.strokeStyle=PK(['#5d6b2c','#7a8534','#4a5626','#8c8a45','#6b6a32']);c.lineWidth=R(1,2.2);c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.cos(a)*l*.5+R(-3,3),y+Math.sin(a)*l*.5,x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke();h.strokeStyle='#c8c8c8';h.lineWidth=1.5;h.beginPath();h.moveTo(x,y);h.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);h.stroke();}}}
+  for(let k=0;k<30;k++){const cx=R(0,S),cy=R(0,S),n=RI(5,16);for(let i=0;i<n;i++){const x=cx+R(-40,40),y=cy+R(-30,30);for(let b=0;b<7;b++){const a=-Math.PI/2+R(-.9,.9),l=R(6,16);c.strokeStyle=PK(['#5d6b2c','#7a8534','#4a5626','#8c8a45','#6b6a32']);c.lineWidth=R(1,2.2);c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.cos(a)*l*.5+R(-3,3),y+Math.sin(a)*l*.5,x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke();h.strokeStyle='#c8c8c8';h.lineWidth=1.5;h.beginPath();h.moveTo(x,y);h.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);h.stroke();}}}
   grain(c,S,S,22,true);grain(h,S,S,50);grain(r,S,S,20);return pack(L,true);});
 
  // ---------- OUTER FIELD (grass + mud) ----------
- api.field=()=>once('field',()=>{const S=512,L=layers(S,S,'#4e5630','#808080','#f0f0f0'),{c,h}=L;
+ api.field=()=>once('field',()=>{const S=256,L=layers(S,S,'#4e5630','#808080','#f0f0f0'),{c,h}=L;
   for(let i=0;i<50;i++)blob(c,R(0,S),R(0,S),R(30,110),rgba(PK(['#5d4a32','#3f4a26','#6a6e3a','#544630']),R(.3,.6)));
-  for(let i=0;i<5000;i++){const x=R(0,S),y=R(0,S),a=-Math.PI/2+R(-.7,.7),l=R(3,9);c.strokeStyle=PK(['#5f6b30','#76803a','#3e4a22','#8a8a48','#4c5a2a']);c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke();h.strokeStyle='rgba(220,220,220,.5)';h.beginPath();h.moveTo(x,y);h.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);h.stroke();}
+  for(let i=0;i<1400;i++){const x=R(0,S),y=R(0,S),a=-Math.PI/2+R(-.7,.7),l=R(3,9);c.strokeStyle=PK(['#5f6b30','#76803a','#3e4a22','#8a8a48','#4c5a2a']);c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke();h.strokeStyle='rgba(220,220,220,.5)';h.beginPath();h.moveTo(x,y);h.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);h.stroke();}
   grain(c,S,S,16,true);grain(h,S,S,40);return pack(L,true);});
 
  // ---------- WOVEN BURLAP (sandbags) ----------
- api.burlap=()=>once('burlap',()=>{const S=256,L=layers(S,S,'#b39a6c','#808080','#f4f4f4'),{c,h}=L,cs=4;
+ api.burlap=()=>once('burlap',()=>{const S=128,L=layers(S,S,'#b39a6c','#808080','#f4f4f4'),{c,h}=L,cs=4;
   for(let y=0;y<S;y+=cs)for(let x=0;x<S;x+=cs){const hor=((x/cs)+(y/cs))%2===0,v=R(-14,14);
    const g=c.createLinearGradient(x,y,hor?x:x+cs,hor?y+cs:y);g.addColorStop(0,'rgba(255,240,210,'+(.18+v/200)+')');g.addColorStop(.5,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(40,25,10,'+(.28+v/150)+')');c.fillStyle=g;c.fillRect(x,y,cs,cs);
    const g2=h.createLinearGradient(x,y,hor?x:x+cs,hor?y+cs:y);g2.addColorStop(0,'#5a5a5a');g2.addColorStop(.5,'#c8c8c8');g2.addColorStop(1,'#5a5a5a');h.fillStyle=g2;h.fillRect(x,y,cs,cs);}
