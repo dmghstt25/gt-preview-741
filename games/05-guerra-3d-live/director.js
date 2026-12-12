@@ -124,12 +124,12 @@ let selTeam=0;const tabs=TEAMS.map((t,i)=>{const b=document.createElement('butto
 [['❤️','CURAR','heal'],['💣','BOMBA','grenade'],['🏃','AVANÇO','push'],['✈️','AÉREO','drone'],['🐾','MASCOTE','dogs'],['🙋','+TORCIDA','join']].forEach(([ic,l,v])=>{const b=document.createElement('button');b.className='act';b.dataset.act=v;b.innerHTML='<span>'+ic+'</span><b>'+l+'</b>';b.onclick=()=>window.triggerLiveEvent(v,selTeam,{user:'@teste'});$('#acts').appendChild(b);});
 {const b=document.createElement('button');b.id='spec';b.className='spec';b.innerHTML='<span>🔫</span><b>TORCIDA ARMADA</b><small>★ ESPECIAL</small>';b.onclick=()=>window.triggerLiveEvent('armada',selTeam,{user:'@teste'});$('#dock').appendChild(b);}
 const TIMES=['auto','dia','tarde','noite'],TL={auto:'AUTO',dia:'DIA',tarde:'TARDE',noite:'NOITE'};
-function updToggles(){$('#tSnd').classList.toggle('off',!Snd.on);$('#tSnd small').textContent=Snd.on?'SOM':'MUDO';$('#tRain small').textContent=Sky.rainAuto?'AUTO':Sky.rain?'CHUVA':'SECO';$('#tTime small').textContent=TL[Sky.mode];$('#tCam small').textContent=Cam.mode==='auto'?'AUTO':'GERAL';$('#tMus').classList.toggle('off',!Snd.music.on);$('#tMus small').textContent=Snd.music.on?'MÚSICA':'SEM MÚS.';}
+function updToggles(){$('#tSnd').classList.toggle('off',!Snd.on);$('#tSnd small').textContent=Snd.on?'SOM':'MUDO';$('#tRain small').textContent=Sky.rainAuto?'AUTO':Sky.rain?'CHUVA':'SECO';$('#tTime small').textContent=TL[Sky.mode];$('#tCam small').textContent=Cam.mode==='auto'?'AUTO':'GERAL';{const mm=Snd.music.mode||0,T=(Snd.musicTracks||[])[mm];$('#tMus').classList.toggle('off',!mm);$('#tMus').firstChild.nodeValue=T?T.icon:'🎵';$('#tMus small').textContent=T?T.label:'MÚSICA';}}
 $('#tSnd').onclick=()=>{Snd.unlock();Snd.setOn(!Snd.on);updToggles();};
 $('#tRain').onclick=()=>{if(Sky.rainAuto){Sky.rainAuto=false;Sky.rain=true;}else if(Sky.rain)Sky.rain=false;else Sky.rainAuto=true;updToggles();};
 $('#tTime').onclick=()=>{Sky.mode=TIMES[(TIMES.indexOf(Sky.mode)+1)%4];updToggles();};
 $('#tCam').onclick=()=>{Cam.mode=Cam.mode==='auto'?'geral':'auto';Cam.act=null;Cam.queue=[];nextShot();updToggles();};
-$('#tMus').onclick=()=>{Snd.unlock();Snd.setMusic(!Snd.music.on);updToggles();};
+$('#tMus').onclick=()=>{Snd.unlock();Snd.cycleMusic();updToggles();};
 $('#dockToggle').onclick=()=>document.body.classList.toggle('hideDock');addEventListener('keydown',e=>{if(e.key==='h'||e.key==='H')document.body.classList.toggle('hideDock');});
 if(P.get('live')==='1')document.body.classList.add('hideDock');updToggles();
 TEAMS.forEach((t,i)=>{for(let k=0;k<45;k++)addFan(i,'@'+pick(NAMES));bases[i].fans.forEach(f=>f.cheer=0);});buildBatches();ticker('⚔️ RODADA 1 — GUERRA DE TRINCHEIRA AO VIVO');

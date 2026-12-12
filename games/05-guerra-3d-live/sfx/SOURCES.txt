@@ -12,3 +12,8 @@ ambience_night.mp3 freesound #129678 "crickets"                  (CC0, 10s cross
 cheer.mp3          freesound #221567 "cheering and clapping crowd 2" (CC0)
 heal.mp3           freesound #562292 "Heal - Rpg"                (CC0)
 Raw downloads + processing kept in /workspace/guerra-territorio/sfx-raw/
+
+Music (sfx/music/, stereo 96k MP3, loudness-normalized ~-16 LUFS, used by the 🎵 MÚSICA button: OFF -> 1·ÉPICO -> 2·PESADO -> 3·TÁTICO)
+war-epic.mp3    "Five Armies" by Kevin MacLeod (incompetech.com)       CC BY 3.0 — attribution required: "Five Armies" Kevin MacLeod (incompetech.com)
+war-heavy.mp3   "Heavy Battle 1" by MintoDog (opengameart.org/content/heavy-battle-1)   CC0
+war-dark.mp3    "Oppressive Gloom" by Kevin MacLeod (incompetech.com)  CC BY 3.0 — attribution required: "Oppressive Gloom" Kevin MacLeod (incompetech.com)

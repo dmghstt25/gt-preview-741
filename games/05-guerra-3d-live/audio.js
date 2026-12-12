@@ -90,46 +90,32 @@ S.elim=function(pos){if(!this.live())return;const b=this.bus(pos,{vol:1.2,rev:.7
 S.torcida=function(){if(!this.live())return;const b=this.bus(null,{vol:1,rev:.5,life:5,panJ:.5});this.smp(b,'cheer',{rate:.9,vol:1});this.smp(b,'cheer',{rate:1.12,vol:.7,delay:.25});this.smp(b,'cheer',{rate:.78,vol:.6,delay:.5});
   this.nz(b,{t:'bandpass',f0:500,f1:1400,q:.5,dur:2.5,vol:.35,att:.6});[0,.12,.24].forEach(d=>this.osc(b,{type:'sawtooth',f0:220,f1:440,dur:.9,vol:.06,delay:d}));};
 S.crowdShot=function(pos){if(!this.live()||!this.gap('crowd',38))return;try{GUN[pick(['rifle','ak','pistol','rifle','pistol'])](pos);}catch(e){}};
-// ---------- dynamic procedural war score: sections (intro/verse/march/swell/drums/ostinato/bridge), taiko + snare + sub pulse + string ostinato + brass swells + horn motif ----------
-// intensity follows the action (actors, bullets, final-10s countdowns, Torcida Armada) and drives tempo, density and brightness; routed under the SFX into the master limiter
-const MU={on:P.get('music')==='1',started:false,bpm:94,step:0,bar:0,sec:0,next:0,I:.35,boost:0,boostT:0,steps:0,prog:0,root:0,chord:[50,53,57],motif:[]};S.music=MU;
-const NOTE=m=>440*Math.pow(2,(m-69)/12),PROGS=[[0,-4,3,-2],[0,5,-4,-5],[0,-2,-4,-2],[0,3,-2,5]],SECTIONS=['intro','verse','march','swell','drums','ostinato','march','bridge','swell','drums'],SCALE=[62,64,65,67,69,70,72,74,76];
-function setChord(){const r=PROGS[MU.prog][MU.bar%4],mi=r===0||r===5;MU.root=r;MU.chord=[50+r,50+r+(mi?3:4),57+r];}
-function newMotif(){const m=[];let i=(Math.random()*4)|0;for(let k=0;k<8;k++){if(k%2&&Math.random()<.28){m.push(null);continue;}i=clamp(i+pick([-2,-1,1,1,2,0]),0,SCALE.length-1);m.push(SCALE[i]);}m[0]=SCALE[(Math.random()*3)|0];MU.motif=m;}
-function mOsc(type,f,t,dur,vol,o){o=o||{};const c=S.ctx,s=c.createOscillator(),g=c.createGain();s.type=type;s.frequency.setValueAtTime(f,t);if(o.f1)s.frequency.exponentialRampToValueAtTime(o.f1,t+(o.glide||dur));if(o.det)s.detune.value=o.det;let n=s;
-  if(o.lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.Q.value=o.q||1;fl.frequency.setValueAtTime(o.lp,t);if(o.lp1)fl.frequency.linearRampToValueAtTime(o.lp1,t+dur*.7);s.connect(fl);n=fl;}
-  const a=o.att||.005,r=o.rel||dur*.4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);g.gain.setValueAtTime(vol,t+Math.max(a,dur-r));g.gain.linearRampToValueAtTime(0,t+dur);n.connect(g);g.connect(S.mus);s.start(t);s.stop(t+dur+.05);}
-function mNz(t,dur,vol,type,f,q,f1){const c=S.ctx,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=S.nbuf;fl.type=type;fl.frequency.setValueAtTime(f,t);if(f1)fl.frequency.exponentialRampToValueAtTime(f1,t+dur);fl.Q.value=q||1;
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur);s.connect(fl);fl.connect(g);g.connect(S.mus);s.start(t,Math.random()*1.5);s.stop(t+dur+.02);}
-const tai=(t,v,big)=>{mOsc('sine',big?92:128,t,.55,v,{f1:big?40:58,glide:.3,att:.003,rel:.45});mNz(t,.14,v*.45,'lowpass',big?650:1000,.8,180);};
-const snr=(t,v)=>{mNz(t,.14,v,'bandpass',1900,.9,1300);mOsc('triangle',220,t,.07,v*.45,{f1:160});};
-const hat=(t,v)=>mNz(t,.035,v,'highpass',7500,.7);
-const sub=(t,m,d,v)=>{mOsc('sine',NOTE(m-12),t,d,v,{att:.01,rel:d*.35});mOsc('triangle',NOTE(m),t,d,v*.22,{lp:500,att:.01,rel:d*.4});};
-const ost=(t,m,v,d,I)=>{for(const dt of [-7,7])mOsc('sawtooth',NOTE(m),t,d,v,{det:dt,lp:900+I*2200,q:2,att:.004,rel:d*.5});};
-const brass=(t,C,d,v,I)=>{for(const m of C)for(const dt of [-6,6])mOsc('sawtooth',NOTE(m),t,d,v,{det:dt,lp:260,lp1:1000+I*1800,q:1.2,att:d*.35,rel:d*.25});};
-const pad=(t,C,d,v)=>{for(const m of C)mOsc('triangle',NOTE(m),t,d,v,{att:d*.3,rel:d*.4});};
-const horn=(t,m,d,v)=>{mOsc('sawtooth',NOTE(m),t,d,v,{lp:1300,q:1.5,att:.03,rel:d*.4});mOsc('sine',NOTE(m),t,d,v*.8,{att:.02,rel:d*.4});};
-function schedStep(t){const s=MU.step%16,sec=SECTIONS[MU.sec%SECTIONS.length],I=MU.I,C=MU.chord,sd=60/MU.bpm/4,last=MU.bar%4===3;
-  if(sec==='intro'){if(s===0)tai(t,.55,1);if(I>.6&&s===8)tai(t,.35);}
-  else if(sec==='verse'){if(s===0||s===10)tai(t,.5,s===0);if(s%4===2)hat(t,.05+I*.05);}
-  else if(sec==='march'||sec==='bridge'){if(s===0||s===8)tai(t,.55,1);if(s===4||s===12)snr(t,.28);if(s%2===1&&I>.45)snr(t,.07);if(last&&s>=12)snr(t,.12+(s-12)*.05);}
-  else if(sec==='drums'||sec==='swell'){if([0,3,6,8,11,14].includes(s))tai(t,s===0||s===8?.6:.38,s===0);if(s===4||s===12)snr(t,.25);if(I>.55&&s%2===0)hat(t,.06);}
-  else if(sec==='ostinato'){if(s===0||s===6||s===8)tai(t,.45,s===0);if(s===12)snr(t,.22);hat(t,s%4===0?.07:.03);}
-  if(I>.75&&s>=12&&sec!=='intro')tai(t,.22+(s-12)*.06);
-  if(sec==='intro'){if(s===0)sub(t,C[0],sd*16,.25);}else if(s%2===0)sub(t,C[0],sd*1.8,(.22+I*.12)*(s%8===0?1:.7));
-  if(sec==='ostinato'||sec==='drums'||sec==='swell'||(I>.6&&sec!=='intro')){const arp=[0,1,2,1,0,2,1,2];ost(t,C[arp[s%8]]+12+(s>=8&&sec==='swell'?12:0),.05+I*.03,sd*.9,I);}
-  else if(sec==='verse'&&s%2===0){const arp=[0,2,1,2];ost(t,C[arp[(s/2)%4]]+12,.045,sd*1.6,I);}
-  if(s===0){if(sec==='swell'||sec==='march'||sec==='bridge'||(I>.7&&sec!=='intro'))brass(t,C,sd*16,.05+I*.03,I);else pad(t,C,sd*16,.05);}
-  if((sec==='march'||sec==='bridge'||(sec==='drums'&&I>.65))&&s%2===0){const m=MU.motif[(s/2)|0];if(m!=null)horn(t,m+(sec==='bridge'?12:0),sd*1.9,.06);}}
-function advBar(){MU.bar++;if(MU.bar%4===0){MU.sec++;if(MU.sec%SECTIONS.length===0)MU.sec++;const sec=SECTIONS[MU.sec%SECTIONS.length];if(MU.I>.8&&sec==='verse')MU.sec++;if(MU.sec%3===0)MU.prog=(Math.random()*PROGS.length)|0;newMotif();}
-  setChord();if(S.mus&&MU.on)S.mus.gain.setTargetAtTime(.24+.1*MU.I,S.ctx.currentTime,.6);}
-function updI(){const sd=60/MU.bpm/4;if(MU.boostT>0)MU.boostT-=sd;else MU.boost=0;let ch=0;try{ch=Math.min(.35,actors.length*.1+bullets.length*.006);}catch(e){}const tg=Math.max(.3+ch,MU.boost);MU.I+=(tg-MU.I)*(tg>MU.I?.12:.03);MU.bpm=92+MU.I*28;}
-S.musBus=function(){if(this.mus)return this.mus;const c=this.ctx,g=c.createGain(),lp=c.createBiquadFilter(),comp=c.createDynamicsCompressor(),sr=c.createGain();g.gain.value=0;lp.type='lowpass';lp.frequency.value=9000;
-  comp.threshold.value=-20;comp.ratio.value=3;comp.attack.value=.01;comp.release.value=.25;g.connect(lp);lp.connect(comp);comp.connect(this.m);sr.gain.value=.3;g.connect(sr);if(this.rev)sr.connect(this.rev);this.mus=g;return g;};
-S.setMusic=function(v){MU.on=!!v;MU.started=MU.on;const c=this.init();if(!c)return;const g=this.musBus(),t=c.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(v?.28:0,t+(v?1.2:.5));
-  if(v){MU.step=0;MU.bar=0;MU.sec=0;MU.next=0;MU.prog=(Math.random()*PROGS.length)|0;newMotif();setChord();}};
+// ---------- music: 3 real recorded war tracks (MP3) instead of the procedural synth score ----------
+// #tMus cycles OFF -> 1 EPICO (orchestral) -> 2 PESADAO (metal) -> 3 TATICO (dark death-march) -> OFF.
+// Each track = HTMLAudioElement -> MediaElementSource -> own gain (crossfade) -> music bus (LPF + gentle comp) -> master (mute-aware) -> limiter.
+const MTR=[null,{src:'sfx/music/war-epic.mp3',icon:'🎵',label:'1·ÉPICO'},{src:'sfx/music/war-heavy.mp3',icon:'🎸',label:'2·PESADO'},{src:'sfx/music/war-dark.mp3',icon:'🥁',label:'3·TÁTICO'}];
+const mSaved=parseInt(P.get('music')||'0',10),MU={mode:mSaved>=1&&mSaved<=3?mSaved:0,on:false,started:false,boost:0,boostT:0,pl:[null,null,null,null],gain:[null,null,null,null],last:performance.now(),base:.5};
+MU.on=MU.mode>0;S.music=MU;S.musicTracks=MTR;
+S.musBus=function(){if(this.mus)return this.mus;const c=this.ctx,g=c.createGain(),lp=c.createBiquadFilter(),comp=c.createDynamicsCompressor();g.gain.value=0;lp.type='lowpass';lp.frequency.value=12000;
+  comp.threshold.value=-14;comp.ratio.value=2.5;comp.attack.value=.01;comp.release.value=.3;g.connect(lp);lp.connect(comp);comp.connect(this.m);this.mus=g;return g;};
+S.musPlayer=function(i){if(MU.pl[i])return MU.pl[i];const c=this.ctx,a=new Audio();a.src=MTR[i].src;a.loop=true;a.preload=MU.mode===i?'auto':'none';a.crossOrigin='anonymous';
+  try{const src=c.createMediaElementSource(a),g=c.createGain();g.gain.value=0;src.connect(g);g.connect(this.musBus());MU.gain[i]=g;}catch(e){a.volume=0;}
+  a.addEventListener('error',()=>{MU.err=MTR[i].src;});MU.pl[i]=a;return a;};
+S.musApply=function(fade){const c=this.ctx;if(!c)return;const t=c.currentTime,bus=this.musBus();
+  for(let i=1;i<=3;i++){const on=MU.mode===i;if(!on&&!MU.pl[i])continue;const a=this.musPlayer(i),g=MU.gain[i];
+    if(on){a.preload='auto';if(a.paused){const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{MU.pending=true;});}}
+    if(g){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(on?1:0,t+(on?fade:.6));}
+    if(!on)setTimeout(()=>{if(MU.mode!==i&&!a.paused)a.pause();},700);}
+  bus.gain.cancelScheduledValues(t);bus.gain.setValueAtTime(bus.gain.value,t);bus.gain.linearRampToValueAtTime(MU.mode?MU.base:0,t+(MU.mode?fade:.5));};
+S.setMusicMode=function(m){MU.mode=((m%4)+4)%4;MU.on=MU.mode>0;MU.started=MU.on;const c=this.init();if(!c)return MU.mode;if(c.state!=='running')c.resume().catch(()=>{});this.musApply(1.0);return MU.mode;};
+S.cycleMusic=function(){return this.setMusicMode(MU.mode+1);};
+S.setMusic=function(v){return this.setMusicMode(typeof v==='number'?v:(v?(MU.mode||1):0));}; // legacy on/off still works
 S.musBoost=function(v,d){MU.boost=Math.max(MU.boost,v);MU.boostT=Math.max(MU.boostT,d);};
-S.musTick=function(){if(!MU.on||!this.ctx||this.ctx.state!=='running')return;if(!MU.started)this.setMusic(true);this.musBus();const c=this.ctx;if(MU.next<c.currentTime-.05)MU.next=c.currentTime+.05;
-  while(MU.next<c.currentTime+.15){try{schedStep(MU.next);}catch(e){MU.err=String(e);}MU.steps++;MU.next+=60/MU.bpm/4;MU.step++;if(MU.step%16===0)advBar();updI();}};
-setInterval(()=>S.musTick(),40);
+S.musTick=function(){const now=performance.now(),dt=(now-MU.last)/1000;MU.last=now;if(MU.boostT>0){MU.boostT-=dt;if(MU.boostT<=0)MU.boost=0;}
+  if(!MU.mode)return;const c=this.ctx;if(!c||c.state!=='running')return;if(!MU.started){this.setMusicMode(MU.mode);return;}
+  const a=MU.pl[MU.mode];if(a&&a.paused&&MU.pending){MU.pending=false;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});}
+  // subtle dynamic lift: final-10s countdown / Torcida Armada boost the music a little (max ~+2.5 dB), never distorting
+  this.musBus().gain.setTargetAtTime(MU.base*(1+.33*Math.min(1,MU.boost)),c.currentTime,.5);};
+setInterval(()=>S.musTick(),100);
+try{for(let i=1;i<=3;i++){const l=document.createElement('link');l.rel='prefetch';l.href=MTR[i].src;l.as='audio';document.head.appendChild(l);}}catch(e){}
 })();
