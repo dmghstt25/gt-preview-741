@@ -210,6 +210,16 @@ function makeBase(ti){const T=TEAMS[ti],g=new THREE.Group();g.position.set(T.pos
   inst(coil,MAT.wire,g,.9,0,5.3,0,0,0,1,.8,1,false);
   for(let i=0;i<7;i++){const s=decal(new THREE.MeshBasicMaterial({map:FX.snow,transparent:true,depthWrite:false,opacity:.85}),0,0,rand(1.5,3));g.add(s);s.position.set(rand(-3.5,3.5),.015,rand(-2,3));}
   spot('centro',.2,.85,1.05,'up');spot('bunker',-2.0,0,1.4,'right');spot('ruina',2.6,.2,1.3,'left');spot('municao',1.3,-1.3,1.4,'up');spot('avanco',-.6,3.2,.7,'up');}
+ // Etapa 3: wide pizza-slice flanks (near the bleachers) + forward wings, each grounded by small thematic cover
+ {const rockG2=new THREE.DodecahedronGeometry(1,0),sandM=ti===2?MAT.burlapOl:MAT.burlap,woodM=ti===3?MAT.bark:MAT.planks;
+  const sandRow=(x,z,ry,n)=>{const v=sub(x,z,ry);for(let r=0;r<2;r++)for(let i=0;i<n-r;i++)inst(pillow,sandM,v,(i-(n-r-1)/2)*.6,.13+r*.24,0,0,rand(-.1,.1),0);};
+  const rocks=(x,z,n)=>{for(let i=0;i<n;i++){const s=rand(.2,.42);inst(rockG2,MAT.concrete,g,x+rand(-.7,.7),s*.4,z+rand(-.35,.35),rand(0,3),rand(0,3),0,s,s*.7,s);}};
+  const barri=(x,z,ry)=>{const v=sub(x,z,ry);for(const s of [-1,1])inst(tbox(.12,.9,.12,1.5),woodM,v,s*.75,.45,0);for(let k=0;k<3;k++)inst(tbox(1.8,.16,.07,1.5),woodM,v,0,.25+k*.28,.04,0,0,rand(-.06,.06));};
+  const brl=(x,z,f)=>inst(barrelG,pick([MAT.rust,PBR('steel',{color:0x5a6b3a,metalness:.4})]),g,x,f?.34:.5,z,f?Math.PI/2:0,rand(0,6),0);
+  sandRow(-7.9,.2,.2,3);crate(g,-8.9,0,-.2,.7,.3);brl(-7.0,-.45);spot('flanco-esq',-7.8,-.45,.55,'right');
+  barri(7.8,.25,-.2);rocks(8.8,.15,4);brl(8.9,-.55,1);spot('flanco-dir',7.8,-.4,.9,'left');
+  rocks(-4.9,5.35,5);crate(g,-5.6,0,5.2,.65,.4);spot('frente-esq',-4.8,4.6,.5,'up');
+  sandRow(4.9,5.4,-.15,3);brl(5.8,5.1);spot('frente-dir',4.8,4.6,.55,'up');}
  flagPole(g,-4.2,-2.3,ti,3.6);flagPole(g,4.2,-2.3,ti,3.2);
  // bleachers: wide elevated stadium arc wrapping the arena behind each base (fans face the battle, always above the trench walls)
  const D=Math.hypot(T.pos[0],T.pos[1]),bl=new THREE.Group();bl.position.z=D;g.add(bl);let seats=[];
@@ -249,6 +259,8 @@ function weapon(ti){const g=new THREE.Group(),dk=MAT.dark,o={g};let mag=new THRE
  if(ti===3){bx(g,dk,0,0,0,.08,.12,.42);bx(g,MAT.wood,0,-.01,.3,.09,.09,.26);mesh(GEO.cyl,dk,g,0,.01,.6,.02,.44,.02).rotation.x=Math.PI/2;bx(g,MAT.wood,0,-.02,-.34,.07,.14,.3);bx(g,MAT.wood,0,-.1,-.08,.06,.14,.07).rotation.x=.35;
   for(const s of [-1,1])mesh(GEO.cyl,dk,g,s*.03,-.04,.62,.008,.3,.008).rotation.x=Math.PI/2-.1;const m1=bx(mag,M(0x8a4a22,{roughness:.5}),0,-.06,0,.05,.13,.08);m1.rotation.x=.25;const m2=bx(mag,M(0x8a4a22,{roughness:.5}),0,-.16,.04,.05,.11,.08);m2.rotation.x=.6;mag.position.set(0,-.06,.1);
   o.grip=new V3(0,-.13,-.08);o.fore=new V3(0,-.06,.3);o.len=.82;}
+ if(ti===4){const sl=M(0x3a3d42,{metalness:.55,roughness:.35});bx(g,dk,0,.01,.03,.05,.07,.25);bx(g,sl,0,.06,.04,.054,.04,.27);mesh(GEO.cyl,dk,g,0,.03,.19,.012,.06,.012).rotation.x=Math.PI/2;bx(g,M(0x2a2018),0,-.08,-.05,.046,.14,.065).rotation.x=-.25;bx(g,dk,0,-.035,.02,.012,.035,.06);bx(g,sl,0,.085,-.07,.02,.015,.02);
+  bx(mag,M(0x1e1e1e),0,0,0,.036,.1,.05);mag.position.set(0,-.1,-.06);o.grip=new V3(0,-.08,-.05);o.fore=new V3(0,-.09,-.02);o.len=.24;}
  g.add(mag);o.mag=mag;const mz=new THREE.Object3D();mz.position.z=o.len;g.add(mz);o.mz=mz;g.traverse(m=>{if(m.isMesh)m.castShadow=true;});return o;}
 const OUT=[{shirt:M(0xb59d6b),vest:M(0xb8302a,{roughness:.7}),pants:M(0x5c5140),boots:0x4a3222,glove:0x3a2a1e,neck:0xd63a32},
  {shirt:M(0x1d2c55),vest:M(0x23366a,{roughness:.5,metalness:.2}),pants:M(0x1a2340),boots:0x111111,glove:0x111111,neck:0xffffff,gold:true},
@@ -265,12 +277,12 @@ function makeChar(ti){const T=TEAMS[ti],O=OUT[ti],root=new THREE.Group();bases[t
  if(O.coat){const sk=mesh(new THREE.CylinderGeometry(.3,.36,.38,14,1,true),O.shirt,torso,0,-.12,0);sk.material=O.shirt.clone();sk.material.side=THREE.DoubleSide;mesh(new THREE.TorusGeometry(.2,.09,8,16),M(0x7a6a58,{roughness:1}),torso,0,.66,0).rotation.x=Math.PI/2;}
  else mesh(new THREE.TorusGeometry(.14,.05,8,14),O.neck,torso,0,.66,0).rotation.x=Math.PI/2;
  for(const s of [-1,1])mesh(GEO.sph,O.shirt,torso,s*.33,.58,0,.12);
- const W=weapon(ti),gm=new THREE.Group();gm.add(W.g);torso.add(gm);
+ const LO=[[0,2,1,4],[1,0,2,4],[2,3,1,4],[3,2,1,4]][ti],W=weapon(ti),WS={[ti]:W};LO.forEach(k=>{if(!WS[k])WS[k]=weapon(k);});const gm=new THREE.Group();gm.add(W.g);torso.add(gm);
  const glove=M(O.glove),armU=[],armF=[],hands=[];for(const s of [-1,1]){armU.push(limb(torso,O.shirt,.28,.085));armF.push(limb(torso,O.shirt,.27,.075));const h=mesh(GEO.sph,glove,torso,0,0,0,.075);hands.push(h);}
  const legU=[],legF=[],boots=[];for(const s of [-1,1]){legU.push(limb(root,O.pants,.42,.1));legF.push(limb(root,O.pants,.4,.09));const b=rbox(root,O.boots,0,0,0,.17,.13,.3,.05);boots.push(b);}
  const head=headSprite('heads/'+T.key+'.png',1.25);head.position.set(0,.7,0);torso.add(head);
- const handMag=W.mag.clone();handMag.visible=false;torso.add(handMag);
- const c={ti,root,torso,gm,W,armU,armF,hands,legU,legF,boots,head,handMag,hand:new THREE.Group(),hp:1000,max:1000,bhp:500,bmax:500,dead:false,
+ const HM={};LO.forEach(k=>{const h=WS[k].mag.clone();h.visible=false;torso.add(h);HM[k]=h;});const handMag=HM[ti];
+ const c={ti,wi:ti,LO,WS,HM,root,torso,gm,W,armU,armF,hands,legU,legF,boots,head,handMag,hand:new THREE.Group(),hp:1000,max:1000,bhp:500,bmax:500,dead:false,
   state:'CROUCH',st:0,tm:rand(.5,2.5),bursts:0,shots:0,cd:0,target:-1,yaw:0,cel:0,deadT:0,ctl:null,recoil:0,
   pose:{crouch:1,lean:.15,gp:new V3(-.1,.32,.2),gr:new V3(-.9,0,0),lh:null,rh:null,run:0}};
  torso.add(c.hand);chars.push(c);}

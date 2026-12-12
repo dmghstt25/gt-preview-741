@@ -20,9 +20,13 @@ function kkAttach(c,tpl){const model=skClone(tpl.scene);model.scale.setScalar(tp
  const B=n=>model.getObjectByName(n),K={model,mixer,acts,cur:null,curA:null,k:1,gp:.5,gz:0,head:B('head'),hr:B('handslotr'),hl:B('handslotl'),hips:B('hips'),chest:B('chest'),
   ul:[B('upperlegl'),B('upperlegr')],ll:[B('lowerlegl'),B('lowerlegr')]};
  K.rest=[K.hips,K.chest,...K.ul,...K.ll].map(b=>[b,b.position.clone(),b.quaternion.clone()]);c.kk=K;KK.mixers.push(mixer);}
-function kkPlay(K,name,once,fade){if(K.cur===name)return;const a=K.acts[name];if(!a)return;fade=fade??.25;a.reset();a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,Infinity);a.clampWhenFinished=!!once;
+function kkPlay(K,name,once,fade){if(K.cur===name)return;const a=K.acts[name];if(!a)return;fade=fade??.25;a.reset();a.timeScale=1;a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,Infinity);a.clampWhenFinished=!!once;
  a.setEffectiveWeight(1);a.fadeIn(fade).play();if(K.curA)K.curA.fadeOut(fade);K.cur=name;K.curA=a;}
-function kkClip(c){const s=c.state;if(c.dead)return ['Death_A',1];if(s==='CHEER'||s==='TAUNT')return ['Cheer'];if(s==='HURT')return ['Hit_A',1];
+// Etapa 3: REVIVE plays Death_A backwards (get back up), emotes mix KayKit clips with procedural motion in game.js
+function kkRev(K){if(K.cur==='__REV')return;const a=K.acts.Death_A;if(!a)return;if(K.curA&&K.curA!==a)K.curA.fadeOut(.2);if(K.cur!=='Death_A'){a.reset();a.time=a.getClip().duration;}
+ a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.enabled=true;a.paused=false;a.timeScale=-1.25;a.setEffectiveWeight(1);a.play();K.cur='__REV';K.curA=a;}
+function kkClip(c){const s=c.state;if(c.dead)return ['Death_A',1];if(s==='REVIVE')return ['__REV'];
+ if(s==='EMOTE'){const e=c.emote;return [e==='spin'?'Jump_Full_Short':e==='flex'?'Use_Item':e==='taunt'?'Throw':'Cheer'];}if(s==='SWAP')return ['Use_Item',1];if(s==='CHEER'||s==='TAUNT')return ['Cheer'];if(s==='HURT')return ['Hit_A',1];
  if(s==='EVADE')return [c.dodgeClip||'Running_Strafe_Left',c.dodgeClip==='Jump_Full_Short'?1:0];
  if(s==='MOVE'){if(c.hop)return ['Jump_Full_Short',1];return [c.gait==='back'?'Walking_Backwards':c.gait==='strafe'?(c.gaitClip||'Running_Strafe_Left'):'Running_A'];}
  if(s==='CROUCH'&&c.kk&&c.kk.k>.8&&((c.st+c.ti*1.3)%5.5)>4.6)return ['2H_Ranged_Aiming'];
@@ -31,13 +35,13 @@ function kkClip(c){const s=c.state;if(c.dead)return ['Death_A',1];if(s==='CHEER'
 function kkCrouch(K,k){K.model.position.y=KK.tpl.y0-k*KS.rise*KK.tpl.s;if(k<.005)return;
  for(let i=0;i<2;i++){K.ul[i].quaternion.multiply(_kq.setFromAxisAngle(AX,KS.ul*1.15*k));K.ll[i].quaternion.multiply(_kq.setFromAxisAngle(AX,KS.ll*2.0*k));}
  K.chest.quaternion.multiply(_kq.setFromAxisAngle(AX,KS.ch*.32*k));}
-function kkRig(c,dt){const K=c.kk,[n,once]=kkClip(c),s=c.state;kkPlay(K,n,once);
+function kkRig(c,dt){const K=c.kk,[n,once]=kkClip(c),s=c.state;if(n==='__REV')kkRev(K);else kkPlay(K,n,once);
  for(const [b,p,q] of K.rest){b.position.copy(p);b.quaternion.copy(q);}K.mixer.timeScale=(c.pers&&c.pers.anim)||1;K.mixer.update(dt);
  const pk=c.peek==='up'?0:.5,ch=c.spot!=null?(bases[c.ti].coverSpots[c.spot|0].coverHeight>=1.5?.55:1):1;
- const kt=c.dead||c.cel>0?0:s==='CROUCH'?ch:(s==='PEEK_AIM'||s==='FIRE')?pk:s==='EVADE'?.5:s==='MOVE'?(c.gait==='jog'?.3:c.hop?0:.12):s==='RELOAD'?.6:s==='HURT'?.45:(s==='THROW_PREP'&&c.st<1)?.35:0;K.k+=(kt-K.k)*Math.min(1,dt*7);kkCrouch(K,K.k);const lv=c.leanV||0;K.model.rotation.z=-lv*.3;K.model.position.x=lv*.26;K.model.rotation.x=s==='MOVE'&&c.gait==='run'&&!c.hop?.12:0;
+ const kt=c.dead||c.cel>0?0:s==='CROUCH'?ch:(s==='PEEK_AIM'||s==='FIRE')?pk:s==='EVADE'?.5:s==='MOVE'?(c.gait==='jog'?.3:c.hop?0:.12):s==='RELOAD'?.6:s==='SWAP'?.35:s==='HURT'?.45:(s==='THROW_PREP'&&c.st<1)?.35:0;K.k+=(kt-K.k)*Math.min(1,dt*7);kkCrouch(K,K.k);{const fx=s==='EMOTE'&&c.emote==='flex',f=fx?1+Math.max(0,Math.sin(c.st*7))*.09:1,S=KK.tpl.s;K.model.scale.set(S*f,S*(fx?1.03:1),S*f);}const lv=c.leanV||0;K.model.rotation.z=-lv*.3;K.model.position.x=lv*.26;K.model.rotation.x=s==='MOVE'&&c.gait==='run'&&!c.hop?.12:0;
  c.recoil=Math.max(0,c.recoil-dt*9);if(c.dead)c.root.rotation.x=0;c.torso.position.set(0,0,0);c.torso.rotation.set(0,0,0);c.root.updateMatrixWorld(true);
  const toL=(b,v)=>c.torso.worldToLocal(b.getWorldPosition(v)),hr=toL(K.hr,_kv),hl=toL(K.hl,_kv2);
- c.gm.visible=!c.dead&&c.ctl!=='throw';let px=.35,pz=0;if(s==='PEEK_AIM'||s==='FIRE'||s==='ADVANCE'||(s==='MOVE'&&c.gait!=='run'))px=0;else if(s==='MOVE')px=.55;else if(s==='EVADE')px=.7;else if(s==='TAUNT')px=-1.25;else if(s==='RELOAD'){px=.3;pz=.55;}else if(s==='CHEER')px=-1.25;else if(s==='HURT')px=.9;
+ c.gm.visible=!c.dead&&c.ctl!=='throw';let px=.35,pz=0;if(s==='PEEK_AIM'||s==='FIRE'||s==='ADVANCE'||(s==='MOVE'&&c.gait!=='run'))px=0;else if(s==='MOVE')px=.55;else if(s==='EVADE')px=.7;else if(s==='TAUNT')px=-1.25;else if(s==='RELOAD'){px=.3;pz=.55;}else if(s==='CHEER')px=-1.25;else if(s==='HURT')px=.9;else if(s==='EMOTE')px=(c.emote==='flex'||c.emote==='spin')?.9:-1.25;else if(s==='SWAP')px=1.35;else if(s==='REVIVE')px=.9;
  const kk=Math.min(1,dt*10);K.gp+=(px-K.gp)*kk;K.gz+=(pz-K.gz)*kk;c.gm.rotation.set(K.gp-c.recoil*.12,0,K.gz);
  const grip=(c.W.grip&&c.W.grip.isVector3?c.W.grip:new V3(0,-.1,-.1)).clone().applyEuler(c.gm.rotation);c.gm.position.copy(hr).sub(grip);c.gm.position.z-=c.recoil*.07;c.gm.updateMatrix();
  c.hands[0].position.copy(hr);c.hands[1].position.copy(hl);if(c.handMag.visible)c.handMag.position.copy(hl).add(new V3(0,-.06,0));if(c.bombHeld)c.bombHeld.position.copy(hr);
