@@ -28,22 +28,27 @@ S.nz=function(dst,o){const c=this.ctx,t=c.currentTime+(o.delay||0),s=c.createBuf
 S.osc=function(dst,o){const c=this.ctx,t=c.currentTime+(o.delay||0),s=c.createOscillator(),g=c.createGain();s.type=o.type||'sine';s.frequency.setValueAtTime(o.f0,t);s.frequency.exponentialRampToValueAtTime(Math.max(20,o.f1||o.f0),t+o.dur);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.vol,t+(o.att||.003));g.gain.exponentialRampToValueAtTime(.0008,t+o.dur);s.connect(g);g.connect(dst);s.start(t);s.stop(t+o.dur+.03);};
 // ---------- weapon recipes (each layer re-randomized every shot) ----------
+// Etapa 4: why guns still sounded alike -> the 4 recipes shared the same mid-range sample body + similar filters, and the background
+// "front-line" gunfire (same samples, constant) masked the difference. Now each gun has an exaggerated, unmistakable signature.
 const GUN={
  rifle(p){const b=S.bus(p,{vol:.95,hp:90,peak:[3400,4,1.2],lowShelf:[160,-2],rev:.22,panJ:.05,life:2});S.smp(b,'rifle',{rate:rand(1.06,1.2),vol:.85,off:rand(0,.012)});
   S.nz(b,{t:'highpass',f0:rand(3800,5200),dur:rand(.016,.026),vol:.85});S.osc(b,{f0:rand(205,255),f1:90,dur:.07,vol:.35});S.nz(b,{t:'bandpass',f0:rand(1300,1700),f1:700,q:.8,dur:.16,vol:.12,delay:.004});},
- ak(p){const b=S.bus(p,{vol:1.05,lowShelf:[170,5],peak:[650,3,.9],lp:7000,rev:.3,panJ:.05,life:2.5});S.smp(b,'ak',{rate:rand(.84,.95),vol:.95,off:rand(0,.01)});
-  S.osc(b,{f0:rand(122,152),f1:48,dur:rand(.14,.18),vol:.7});S.nz(b,{t:'lowpass',f0:1800,f1:250,dur:.12,vol:.35});
-  S.nz(b,{t:'bandpass',f0:rand(2500,3100),q:6,dur:.03,vol:.32,delay:rand(.045,.06)});S.osc(b,{type:'triangle',f0:rand(1650,1950),f1:1500,dur:.04,vol:.12,delay:rand(.05,.065)});},
- shotgun(p){const b=S.bus(p,{vol:1.15,lowShelf:[110,7],lp:6000,rev:.42,panJ:.04,life:3.2});S.smp(b,'shotgun',{rate:rand(.78,.88),vol:1});S.smp(b,'explosion',{rate:rand(1.7,1.95),vol:.3,dur:.45});
-  S.osc(b,{f0:rand(78,92),f1:32,dur:.38,vol:.85});S.nz(b,{t:'bandpass',f0:rand(850,1050),f1:260,q:.6,dur:rand(.55,.75),vol:.28,delay:.01});S.nz(b,{t:'highpass',f0:2600,dur:.03,vol:.5});},
- minigun(p){const b=S.bus(p,{vol:.72,hp:120,peak:[2200,3,1.4],rev:.18,panJ:.08,life:1.4}),sp=S.spin;S.smp(b,'minigun',{rate:rand(.98,1.12)*(.9+sp*.15),vol:.8,off:rand(0,.35),dur:.085});
-  S.nz(b,{t:'bandpass',f0:rand(1800,2400),q:2,dur:.03,vol:.4});S.osc(b,{type:'square',f0:rand(95,110)*(.9+sp*.2),f1:70,dur:.04,vol:.12});
-  if(Math.random()<.45)S.osc(b,{f0:rand(4200,6200),f1:rand(3800,5600),dur:.05,vol:.05,delay:rand(.15,.4)});}};
-GUN.pistol=function(p){const b=S.bus(p,{vol:.9,hp:140,peak:[2600,5,1.3],lowShelf:[200,1],rev:.28,panJ:.06,life:1.8});S.smp(b,'rifle',{rate:rand(1.35,1.55),vol:.7,off:rand(0,.008),dur:.22});
-  S.nz(b,{t:'highpass',f0:rand(4200,6000),dur:rand(.01,.018),vol:.95});S.osc(b,{type:'triangle',f0:rand(300,360),f1:110,dur:.06,vol:.42});S.osc(b,{f0:rand(150,180),f1:60,dur:.09,vol:.4});
-  S.nz(b,{t:'bandpass',f0:rand(1900,2400),f1:900,q:1.2,dur:.09,vol:.2,delay:.003});S.nz(b,{t:'highpass',f0:3500,dur:.015,vol:.25,delay:rand(.07,.09)});};
+ // AK: slow deep punchy bark + heavy metallic bolt clack
+ ak(p){const b=S.bus(p,{vol:1.12,lowShelf:[140,7],peak:[520,4,.8],lp:5200,rev:.34,panJ:.05,life:2.6});S.smp(b,'ak',{rate:rand(.72,.8),vol:1,off:rand(0,.008)});
+  S.osc(b,{f0:rand(102,122),f1:40,dur:rand(.2,.26),vol:1});S.nz(b,{t:'lowpass',f0:1500,f1:170,dur:.17,vol:.55});
+  S.nz(b,{t:'bandpass',f0:rand(2800,3300),q:9,dur:.035,vol:.55,delay:rand(.055,.07)});S.osc(b,{type:'square',f0:rand(1250,1400),f1:900,dur:.03,vol:.17,delay:rand(.06,.075)});},
+ // SHOTGUN: thunderous sub boom + wide pellet scatter + audible pump rack (chk-chk) 250ms later
+ shotgun(p){const b=S.bus(p,{vol:1.35,lowShelf:[90,9],lp:4200,rev:.58,panJ:.18,life:3.8});S.smp(b,'shotgun',{rate:rand(.64,.72),vol:1});S.smp(b,'explosion',{rate:rand(1.25,1.45),vol:.6,dur:.7});
+  S.osc(b,{f0:rand(60,70),f1:22,dur:.6,vol:1.25});S.nz(b,{t:'lowpass',f0:900,f1:80,q:.6,dur:.75,vol:.65});for(let i=0;i<6;i++)S.nz(b,{t:'highpass',f0:rand(2000,4200),dur:.02,vol:.2,delay:rand(.03,.14)});
+  setTimeout(()=>{try{S.rack(2,p);}catch(e){}},250);},
+ // MINIGUN: ultra-rapid rotary brrrt (fire interval 45ms = ~22 shots/s) - tiny thin clicks + motor whirr (spinUp)
+ minigun(p){const b=S.bus(p,{vol:.62,hp:240,peak:[1700,4,1.6],rev:.12,panJ:.08,life:1}),sp=S.spin;S.smp(b,'minigun',{rate:rand(1.18,1.32)*(.9+sp*.15),vol:.6,off:rand(0,.3),dur:.04});
+  S.nz(b,{t:'bandpass',f0:rand(2200,2800),q:3,dur:.018,vol:.5});S.osc(b,{type:'square',f0:rand(170,200)*(.9+sp*.2),f1:110,dur:.022,vol:.16});S.nz(b,{t:'bandpass',f0:rand(2000,2600),q:3,dur:.014,vol:.3,delay:.022});}};
+// PISTOL: short crisp high-mid pop, fast decay, no low body
+GUN.pistol=function(p){const b=S.bus(p,{vol:.82,hp:450,peak:[3200,6,1.4],rev:.2,panJ:.06,life:1.2});S.smp(b,'rifle',{rate:rand(1.75,1.95),vol:.5,dur:.09});
+  S.nz(b,{t:'highpass',f0:rand(5500,7000),dur:rand(.008,.012),vol:1});S.osc(b,{type:'triangle',f0:rand(650,760),f1:240,dur:.045,vol:.48});S.nz(b,{t:'bandpass',f0:rand(2400,2900),f1:1400,q:1.5,dur:.05,vol:.25});};
 const WN=['rifle','minigun','shotgun','ak','pistol'];
-S.shot=function(ti,pos){const n=WN[ti];if(!this.live()||!this.gap('w'+ti,n==='minigun'?45:n==='shotgun'?150:n==='pistol'?85:60))return;try{if(n==='minigun')this.spinUp(pos);GUN[n](pos);}catch(e){}};
+S.shot=function(ti,pos){const n=WN[ti];if(!this.live()||!this.gap('w'+ti,n==='minigun'?40:n==='shotgun'?150:n==='pistol'?85:60))return;try{if(n==='minigun')this.spinUp(pos);GUN[n](pos);}catch(e){}};
 S.spinUp=function(pos){const c=this.ctx,t=c.currentTime;this.spinT=performance.now();this.spin=Math.min(1,this.spin+.09);
   if(!this.mot){const o1=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),pn=c.createStereoPanner();o1.type='sawtooth';o2.type='square';o1.frequency.value=55;o2.frequency.value=57;
    f.type='bandpass';f.frequency.value=900;f.Q.value=1.2;g.gain.value=0;o1.connect(f);o2.connect(f);f.connect(g);g.connect(pn);pn.connect(this.sfx);o1.start();o2.start();this.mot={o1,o2,g,pn};}
@@ -71,7 +76,7 @@ const _sl=S.startLoops.bind(S);S.startLoops=function(){_sl();const c=this.ctx,b=
   s.buffer=b;s.loop=true;s.playbackRate.value=.6;f.type='lowpass';f.frequency.value=650;g.gain.value=0;s.connect(f);f.connect(g);g.connect(this.amb);s.start();this.loops.murmur={s,g,v:0};}catch(e){}};
 const _tk=S.tick.bind(S);S.tick=function(){_tk();if(!this.ctx||!this.ready)return;try{this.fadeLoop('murmur',.07,2);
   if(this.mot&&performance.now()-this.spinT>220){const t=this.ctx.currentTime;this.spin*=.55;this.mot.o1.frequency.setTargetAtTime(48,t,.35);this.mot.o2.frequency.setTargetAtTime(50,t,.35);this.mot.g.gain.setTargetAtTime(0,t,.3);}
-  if(this.live()&&Math.random()<.035){const n=pick(['rifle','ak','minigun']),b=this.bus(null,{vol:.13,lp:1300,rev:.9,panJ:.9,life:3}),k=1+((Math.random()*4)|0);for(let i=0;i<k;i++)this.smp(b,n,{rate:rand(.6,.8),vol:1,delay:i*rand(.09,.16),dur:.3});}
+  if(this.live()&&Math.random()<.035){const n=pick(['rifle','ak','minigun']),b=this.bus(null,{vol:.06,lp:1300,rev:.9,panJ:.9,life:3}),k=1+((Math.random()*4)|0);for(let i=0;i<k;i++)this.smp(b,n,{rate:rand(.6,.8),vol:1,delay:i*rand(.09,.16),dur:.3});}
   if(this.live()&&Math.random()<.006){const b=this.bus(null,{vol:.25,lp:500,rev:1,panJ:.9,life:4});this.smp(b,'explosion',{rate:rand(.55,.7),vol:1});}}catch(e){}};
 // ---------- Etapa 3 foley: weapon swap, emotes, downed / countdown heartbeat / revive / elimination, Torcida Armada ----------
 S.swap=function(wi,pos){if(!this.live())return;const b=this.bus(pos,{vol:.85,rev:.12,life:1.4});this.nz(b,{t:'bandpass',f0:700,f1:1400,q:1,dur:.18,vol:.22});this.nz(b,{t:'highpass',f0:3000,dur:.03,vol:.6,delay:.16});
@@ -118,4 +123,38 @@ S.musTick=function(){const now=performance.now(),dt=(now-MU.last)/1000;MU.last=n
   this.musBus().gain.setTargetAtTime(MU.base*(1+.33*Math.min(1,MU.boost)),c.currentTime,.5);};
 setInterval(()=>S.musTick(),100);
 try{for(let i=1;i<=3;i++){const l=document.createElement('link');l.rel='prefetch';l.href=MTR[i].src;l.as='audio';document.head.appendChild(l);}}catch(e){}
+
+// ---------- Etapa 4: original leader voice clips (real voices: PT / EN / RU) ----------
+// playLeaderVoice(team, force): team = index 0..3 or key ('lula','trump','bolsonaro'|'bolso','putin'). Never overlaps two voices
+// (ignored while one plays unless force, which cuts the current one); avoids immediate repeats; ducks music ~40% (+ sfx a bit) while talking.
+const VO={lula:['lula-picanha-e-cerveja.mp3','lula-se-ta-caro-nao-compra.mp3','lula-slc-num-compensa-companheiro.mp3','lula-nao-estamos-no-mesmo-mundo.mp3','lula-cade-o-ze-gotinha.mp3'],
+ trump:['trump-wrong.mp3','trump-china.mp3','trump-you-are-fake-news.mp3','trump-youre-fired.mp3','trump-make-america-great-again.mp3'],
+ bolsonaro:['bolsonaro-acabou-porra.mp3','bolsonaro-pegaram-meu-telefone.mp3','bolsonaro-so-vou-tomar-um-cafe.mp3','bolsonaro-canalhas.mp3','bolsonaro-historico-de-atleta.mp3'],
+ putin:['putin-nam-skuchno-dvizhuhi.mp3','putin-vsyu-vodku-vypit-nevozmozhno.mp3','putin-rab-na-galerakh.mp3','putin-s-takoy-skorostyu.mp3','putin-smekh-vy-menya-rassmeshili.mp3']},VK=['lula','trump','bolsonaro','putin'];
+const VR={raw:{},buf:{},last:{},cur:null,endT:0,ready:0,plays:0,pf:0,dec:null};S.voiceFiles=VO;S.voiceInfo=VR;
+const vurl=(k,f)=>'sfx/voices/'+k+'/'+f;
+S.voicePrefetch=function(){if(VR.pf)return;VR.pf=1;for(const k of VK)for(const f of VO[k]){const u=vurl(k,f);VR.raw[u]=fetch(u).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);}};
+S.voiceDecode=function(){const c=this.ctx;if(!c)return null;if(VR.dec)return VR.dec;this.voicePrefetch();
+ VR.dec=Promise.all(Object.keys(VR.raw).map(u=>VR.raw[u].then(ab=>ab?new Promise((res,rej)=>{const q=c.decodeAudioData(ab,res,rej);if(q&&q.catch)q.catch(rej);}):null).then(b=>{if(b){VR.buf[u]=b;VR.ready++;}}).catch(()=>{})));return VR.dec;};
+S.voiceBus=function(){if(this.vbus)return this.vbus;const c=this.ctx,g=c.createGain(),hp=c.createBiquadFilter(),pk=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=110;pk.type='peaking';pk.frequency.value=2800;pk.Q.value=.9;pk.gain.value=4;
+ g.gain.value=1.6;g.connect(hp);hp.connect(pk);pk.connect(this.m);this.vbus=g;return g;};
+S.voiceKey=function(t){if(typeof t==='number')return VK[t];t=String(t).toLowerCase();return t==='bolso'?'bolsonaro':t;};
+S.isVoicePlaying=function(){return !!VR.cur;};
+S.duck=function(on){const c=this.ctx;if(!c)return;const t=c.currentTime;if(MU.base0==null)MU.base0=MU.base;MU.base=on?MU.base0*.6:MU.base0;
+ if(this.mus){this.mus.gain.cancelScheduledValues(t);this.mus.gain.setTargetAtTime(MU.mode?MU.base:0,t,on?.08:.45);}
+ if(this.sfx){this.sfx.gain.cancelScheduledValues(t);this.sfx.gain.setTargetAtTime(on?.7:1,t,on?.06:.45);}};
+S.playLeaderVoice=function(team,force){if(!this.live())return null;if(!VR.dec)this.voiceDecode();const k=this.voiceKey(team),L=VO[k];if(!L)return null;
+ if(VR.cur&&!force)return null;if(!force&&performance.now()-VR.endT<1500)return null;
+ const has=f=>VR.buf[vurl(k,f)];let cand=L.filter(f=>f!==VR.last[k]&&has(f));if(!cand.length)cand=L.filter(has);if(!cand.length)return null;const f=pick(cand),u=vurl(k,f);VR.last[k]=f;
+ if(VR.cur){const o=VR.cur.s;VR.cur=null;try{o.onended=null;o.stop();}catch(e){}}
+ const c=this.ctx,s=c.createBufferSource();s.buffer=VR.buf[u];s.connect(this.voiceBus());s.start();VR.cur={s,k,f,t:performance.now()};VR.plays++;this.duck(true);
+ s.onended=()=>{if(VR.cur&&VR.cur.s===s){VR.cur=null;VR.endT=performance.now();this.duck(false);}};
+ return {k,f,dur:s.buffer.duration};};
+S.voicePrefetch();
+// jet roar / drone beeps for the new aerial units (Etapa 4)
+S.jet=function(pos){if(!this.live()||!this.gap('jet',900))return;const b=this.bus(pos,{vol:1.1,rev:.5,lowShelf:[120,5],life:4});this.nz(b,{t:'bandpass',f0:300,f1:2600,q:.5,dur:1.6,vol:.6,att:.5});
+ this.nz(b,{t:'lowpass',f0:900,f1:200,dur:2.4,vol:.5,att:.2});this.osc(b,{type:'sawtooth',f0:70,f1:45,dur:2.2,vol:.18,att:.3});this.nz(b,{t:'highpass',f0:4000,f1:7000,dur:1.2,vol:.12,att:.4});};
+S.droneBeep=function(pos){if(!this.live()||!this.gap('dbeep',500))return;const b=this.bus(pos,{vol:.7,rev:.2,life:1.5});[1760,1760,2349].forEach((f,i)=>this.osc(b,{type:'square',f0:f,dur:.06,vol:.07,delay:i*.11}));};
+S.laser=function(pos){if(!this.live()||!this.gap('laser',300))return;const b=this.bus(pos,{vol:.8,rev:.3,life:1.5});this.osc(b,{type:'sawtooth',f0:2400,f1:300,dur:.35,vol:.14});this.osc(b,{f0:1200,f1:150,dur:.4,vol:.12});};
+S.missile=function(pos){if(!this.live()||!this.gap('msl',150))return;const b=this.bus(pos,{vol:.9,rev:.35,life:2});this.nz(b,{t:'bandpass',f0:600,f1:2500,q:.7,dur:.7,vol:.45,att:.05});this.osc(b,{type:'sawtooth',f0:180,f1:90,dur:.5,vol:.1});};
 })();
