@@ -52,7 +52,7 @@ const MAT={mud:PBR('mud',{bumpScale:3}),field:PBR('field'),burlap:PBR('burlap'),
 const skyU={top:{value:new THREE.Color(0x3d7cc9)},hor:{value:new THREE.Color(0xd8e4ea)},bot:{value:new THREE.Color(0x8a8a80)},sunDir:{value:new V3(.5,.6,.3).normalize()},sunCol:{value:new THREE.Color(0xfff0d0)}};
 const skyMat=new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,
  vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform vec3 top,hor,bot,sunDir,sunCol;varying vec3 vP;void main(){float h=vP.y;vec3 c=h>0.?mix(hor,top,pow(h,.55)):mix(hor,bot,clamp(-h*4.,0.,1.));float s=max(dot(vP,sunDir),0.);c+=sunCol*(pow(s,600.)*3.+pow(s,8.)*.35);gl_FragColor=vec4(c,1.);}'});
+ fragmentShader:'uniform vec3 top,hor,bot,sunDir,sunCol;varying vec3 vP;void main(){float h=vP.y;vec3 c=h>0.?mix(hor,top,pow(h,.55)):mix(hor,bot,clamp(-h*4.,0.,1.));float s=max(dot(vP,sunDir),0.);c=mix(c,hor*1.04,exp(-abs(h)*16.)*.4);c+=sunCol*(pow(s,600.)*3.+pow(s,8.)*.35);gl_FragColor=vec4(c,1.);}'});
 const sky=new THREE.Mesh(new THREE.SphereGeometry(500,32,16),skyMat);scene.add(sky);
 const envMap=(()=>{const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(10,32,16),skyMat));const pm=new THREE.PMREMGenerator(renderer);const t=pm.fromScene(es,.02).texture;pm.dispose();return t;})();
 for(const m of [MAT.mud,MAT.steel,MAT.gold,MAT.corr,MAT.wire,MAT.dark]){m.envMap=envMap;m.envMapIntensity=m===MAT.mud?.55:.8;}
@@ -120,44 +120,97 @@ for(let i=0;i<5;i++){const a=i/5*6.28+rand(-.3,.3),r=rand(48,60),g=new THREE.Gro
 for(let i=0;i<6;i++){const a=i/6*6.28+.5+rand(-.3,.3),r=rand(58,80),g=new THREE.Group();g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);g.rotation.y=-a;scene.add(g);
  for(let k=0;k<5;k++){const h=rand(3,9);inst(tbox(2,h,2,.6),k%2?MAT.brick:MAT.concrete,g,(k-2)*2,h/2,rand(-.5,.5));}}
 // horizon silhouette layers
-const horizons=[0,1].map(l=>{const t=TexGen.horizon(l);t.repeat.set(l?3:2,1);const m=new THREE.MeshBasicMaterial({map:t,transparent:true,fog:false,depthWrite:false,color:0x7a8a90,side:THREE.BackSide});
- const c=new THREE.Mesh(new THREE.CylinderGeometry(l?140:190,l?140:190,l?34:52,64,1,true),m);c.position.y=l?13:20;c.renderOrder=-1;scene.add(c);return c;});
+// layered atmospheric ridges (near / mid / far): smooth fbm silhouettes, height gradient, colour blended into the fog every frame
+const horizons=[[118,2.5,12,.16,7,.8],[166,7,25,.4,11,.92],[236,15,46,.64,23,1.04]].map(([R,h0,h1,k,seed,sh])=>{const N=360,pos=[],col=[],idx=[],F=[2,3,5,8,13,21,34],ph=F.map((f,i)=>hj(seed*.1,i*.1,f*.01)*3.14),am=F.map((f,i)=>Math.pow(.6,i)*(1+hj(i*.1,seed*.1,.5)*.3));
+ for(let i=0;i<=N;i++){const a=i/N*Math.PI*2;let n=0,s=0;F.forEach((f,j)=>{n+=Math.sin(a*f+ph[j])*am[j];s+=am[j];});n=Math.pow(clamp((n/s)*.62+.5,0,1),1.4);
+  const y=lerp(h0,h1,n),x=Math.cos(a)*R,z=Math.sin(a)*R;pos.push(x,-6,z,x,y*.5,z,x,y,z);col.push(sh*1.14,sh*1.14,sh*1.14,sh*1.02,sh*1.02,sh*1.02,sh*.84,sh*.86,sh*.88);
+  if(i<N){const b=i*3;for(let r=0;r<2;r++)idx.push(b+r,b+3+r,b+r+1,b+r+1,b+3+r,b+4+r);}}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(idx);
+ const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide,color:0x7a8a90}));m.userData.k=k;m.renderOrder=-1;scene.add(m);return m;});
 // clouds + low battle mist
 const FX=TexGen.fx(),clouds=[];
 for(let i=0;i<14;i++){const g=new THREE.Group();g.position.set(rand(-120,120),rand(38,60),rand(-120,120));scene.add(g);const m=new THREE.SpriteMaterial({map:FX.cloud,transparent:true,depthWrite:false,fog:false,opacity:.9});
  for(let k=0;k<6;k++){const s=new THREE.Sprite(m);s.position.set(rand(-12,12),rand(-2,3),rand(-6,6));const sc=rand(14,26);s.scale.set(sc,sc*.62,1);g.add(s);}clouds.push({g,m,v:rand(.6,1.4)});}
 const mists=[];for(let i=0;i<12;i++){const m=new THREE.MeshBasicMaterial({map:FX.mist,transparent:true,depthWrite:false,opacity:rand(.12,.22),color:0xe8ecee});const p=new THREE.Mesh(new THREE.PlaneGeometry(16,16),m);p.rotation.x=-Math.PI/2;p.position.set(rand(-26,26),rand(.35,1.3),rand(-26,26));scene.add(p);
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:FX.mist,transparent:true,depthWrite:false,opacity:m.opacity*.8,color:0xe8ecee}));s.center.set(.5,.2);s.scale.set(14,4,1);s.position.copy(p.position).setY(.2);scene.add(s);mists.push({p,s,v:new V3(rand(.3,.8),0,rand(-.2,.2))});}
+// ---------- distant battlefield atmosphere: high cirrus, far tree clusters, ruined landmarks, drifting smoke plumes ----------
+for(let i=0;i<7;i++){const g=new THREE.Group();g.position.set(rand(-130,130),rand(78,96),rand(-150,150));scene.add(g);const m=new THREE.SpriteMaterial({map:FX.cloud,transparent:true,depthWrite:false,fog:false,opacity:.4});
+ for(let k=0;k<4;k++){const s=new THREE.Sprite(m);s.position.set(rand(-30,30),rand(-2,2),rand(-12,12));const sc=rand(46,70);s.scale.set(sc,sc*.28,1);g.add(s);}clouds.push({g,m,v:rand(.25,.5)});}
+for(let c=0;c<16;c++){const a=c/16*6.28+rand(-.15,.15),r=rand(82,100),cx=Math.cos(a)*r,cz=Math.sin(a)*r;for(let k=0;k<7;k++){const s=rand(1.4,2.3);inst(pick(pines),pineMat,null,cx+rand(-7,7),0,cz+rand(-7,7),0,rand(0,6),0,s,s*rand(.9,1.25),s,false);}}
+{const L=(a,r)=>{const g=new THREE.Group();g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);g.rotation.y=-a;scene.add(g);return g;};
+ const f=L(2.3,104);for(const [x,h,rr] of [[-6,18,1.3],[0,25,1.6],[6,13,1.2]])inst(new THREE.CylinderGeometry(rr*.8,rr,h,12),MAT.brick,f,x,h/2,0);inst(tbox(20,7,8,.25),MAT.concrete,f,0,3.5,4);inst(tbox(8,4,8,.25),MAT.brick,f,-12,2,3,0,0,.12);
+ const ch=L(5.2,96);inst(tbox(5,15,5,.3),MAT.concrete,ch,0,7.5,0);inst(tbox(5,4,2.4,.3),MAT.concrete,ch,0,16.5,-1.3,0,0,.25);inst(tbox(12,6,7,.3),MAT.brick,ch,8,3,0);inst(tbox(6,3.5,7,.3),MAT.brick,ch,13,1.75,0,0,0,-.2);
+ const wt=L(.9,88);for(const [x,z] of [[-1.6,-1.6],[1.6,-1.6],[-1.6,1.6],[1.6,1.6]])inst(tbox(.35,17,.35,1),MAT.steel,wt,x,8.5,z,z*.02,0,-x*.02);inst(tbox(4.4,.4,4.4,1),MAT.planks,wt,0,17,0);inst(tbox(4.4,1.4,4.4,1),MAT.planks,wt,0,18,0,0,0,.08);
+ const tk=L(3.9,70);inst(tbox(3,1.4,5.5,1),MAT.rust,tk,0,.7,0,0,.6,.1);inst(tbox(2,1,2.2,1),MAT.rust,tk,.2,1.8,.3,0,.9,.12);}
+const plumes=[];{const pm=new THREE.SpriteMaterial({map:FX.smoke,transparent:true,depthWrite:false,color:0x3d3a36,opacity:.5});
+ for(let i=0;i<6;i++){const a=i/6*6.28+rand(-.4,.4),r=rand(52,95),b=new V3(Math.cos(a)*r,0,Math.sin(a)*r),ps=[];for(let k=0;k<12;k++){const s=new THREE.Sprite(pm.clone());scene.add(s);ps.push({s,t:k/12});}plumes.push({b,H:rand(22,38),ps,v:rand(.035,.06),w:rand(.6,1.4)});}}
+function updWorld(dt){for(const p of plumes)for(const q of p.ps){q.t=(q.t+dt*p.v)%1;const t=q.t;q.s.position.set(p.b.x+t*t*p.H*.5*p.w,t*p.H,p.b.z+t*t*p.H*.25);const sc=3+t*14;q.s.scale.set(sc,sc,1);q.s.material.opacity=.55*Math.sin(Math.min(1,t*1.4)*Math.PI)*(1-t*.4);}}
 // ---------- team bases (trenches) + bleachers ----------
 const bases=[],lamps=[],flags=[];
 function flagPole(par,x,z,ti,h){inst(new THREE.CylinderGeometry(.04,.05,h,8),MAT.dark,par,x,h/2,z);const geo=new THREE.PlaneGeometry(1.5,.95,12,5);geo.translate(.75,0,0);
  const f=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:TexGen.flag(ti),side:THREE.DoubleSide,roughness:.9,transparent:true,alphaTest:.3}));f.position.set(x,h-.5,z);f.castShadow=true;par.add(f);flags.push({f,base:geo.attributes.position.array.slice(),ph:rand(0,6)});}
 function bannerBoard(par,ti,y,z,w){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*96/512),new THREE.MeshStandardMaterial({map:TexGen.banner(ti,TEAMS[ti].banner),roughness:.85,side:THREE.DoubleSide}));m.position.set(0,y,z);par.add(m);return m;}
+const WHEEL=new THREE.CylinderGeometry(.42,.42,.3,16),WHEELH=new THREE.CylinderGeometry(.5,.5,.38,16);
+function jerseyG(){if(jerseyG.g)return jerseyG.g;const sh=new THREE.Shape();sh.moveTo(-.32,0);sh.lineTo(.32,0);sh.lineTo(.18,.2);sh.lineTo(.11,1);sh.lineTo(-.11,1);sh.lineTo(-.18,.2);sh.lineTo(-.32,0);
+ const jg=new THREE.ExtrudeGeometry(sh,{depth:.72,bevelEnabled:false});jg.translate(0,0,-.36);jg.rotateY(Math.PI/2);jg.attributes.uv.array.forEach((v,i,a)=>a[i]=v*.9);return jerseyG.g=jg;}
 function makeBase(ti){const T=TEAMS[ti],g=new THREE.Group();g.position.set(T.pos[0],0,T.pos[1]);g.rotation.y=Math.atan2(-T.pos[0],-T.pos[1]);scene.add(g);g.updateMatrixWorld(true);
  const bar=new THREE.Group();bar.position.z=1.8;g.add(bar);const blocks=[],add=m=>(blocks.push(m),m);
  for(let x=-2.25;x<=2.3;x+=.5)inst(tbox(.46,.05,2.6,1.2),MAT.planks,g,x,.03,.2);
- if(ti===0){for(let r=0;r<2;r++)for(let c=0;c<6;c++)add(bx(bar,MAT.brick,-2.05+c*.78+(r?.39:0)-(r?.39*(c===5):0),.2+r*.4,0,.76,.38,.5,1.6));for(let i=0;i<7;i++)add(mesh(pillow,MAT.burlap,bar,-1.86+i*.62,.92,0)).rotation.y=rand(-.08,.08);
-  for(const x of [-2.5,2.5])inst(tbox(.2,1.5,.2,1.5),MAT.planks,bar,x,.75,0);inst(tbox(5.2,1.2,.14,.7),MAT.planks,g,0,.6,-1.65);for(let x=-2.5;x<=2.5;x+=1.25)inst(tbox(.16,1.5,.16,1.5),MAT.planks,g,x,.75,-1.55);
-  const st=bannerBoard(g,0,.85,-1.56,3.2);crate(g,-1.9,0,-.9,.6);}
- if(ti===1){const sh=new THREE.Shape();sh.moveTo(-.32,0);sh.lineTo(.32,0);sh.lineTo(.18,.2);sh.lineTo(.11,1);sh.lineTo(-.11,1);sh.lineTo(-.18,.2);sh.lineTo(-.32,0);
-  const jg=new THREE.ExtrudeGeometry(sh,{depth:.72,bevelEnabled:false});jg.translate(0,0,-.36);jg.rotateY(Math.PI/2);jg.attributes.uv.array.forEach((v,i,a)=>a[i]=v*.9);
-  for(let c=0;c<6;c++){const x=-1.9+c*.76;add(mesh(jg,MAT.concrete,bar,x,0,0));add(bx(bar,MAT.gold,x,1.02,0,.7,.05,.24));const s=bx(bar,M(0x1d3f99),x,.45,.2,.7,.12,.02);blocks.push(s);}
-  inst(tbox(5.4,1.7,.6,.7),MAT.concrete,g,0,.85,-1.75);inst(tbox(2,.12,.1,1),M(0x111111),g,0,1.35,-1.44);const star=new THREE.Shape();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?.12:.3;star[i?'lineTo':'moveTo'](Math.cos(a)*r,-Math.sin(a)*r);}
-  mesh(new THREE.ExtrudeGeometry(star,{depth:.05,bevelEnabled:false}),MAT.gold,g,0,.75,-1.43);inst(tbox(1.2,.02,2.8,1),M(0xb3222c,{roughness:.9}),g,0,.06,.2);}
- if(ti===2){for(let r=0;r<3;r++)for(let i=0;i<7-(r%2);i++)add(mesh(pillow,MAT.burlapOl,bar,-1.86+i*.62+(r%2?.31:0),.13+r*.25,0)).rotation.y=rand(-.1,.1);
-  for(const x of [-2.6,2.6])for(let r=0;r<4;r++)inst(pillow,MAT.burlapOl,g,x,.13+r*.25,0,0,Math.PI/2,0);
-  const ng=new THREE.PlaneGeometry(5.6,2.2,12,6),p=ng.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,-Math.sin((p.getX(i)/5.6+.5)*Math.PI)*.25*Math.sin((p.getY(i)/2.2+.5)*Math.PI));ng.computeVertexNormals();
-  const net=mesh(ng,new THREE.MeshStandardMaterial({map:FX.net,transparent:true,alphaTest:.4,side:THREE.DoubleSide,roughness:1}),g,0,2.15,-1.0);net.rotation.x=-Math.PI/2+.12;
-  for(const x of [-2.7,2.7])inst(tbox(.12,2.3,.12,1.5),MAT.planks,g,x,1.15,-1.7);for(let i=0;i<3;i++)inst(tbox(.8,.38,.5,1),PBR('steel',{color:0x6a7a3a,metalness:.3}),g,-2,.19+i*.38,-1.1,0,.1*i,0);}
- if(ti===3){const ib=(()=>{const s=new THREE.Shape();s.moveTo(-.1,-.1);s.lineTo(.1,-.1);s.lineTo(.1,-.075);s.lineTo(.02,-.075);s.lineTo(.02,.075);s.lineTo(.1,.075);s.lineTo(.1,.1);s.lineTo(-.1,.1);s.lineTo(-.1,.075);s.lineTo(-.02,.075);s.lineTo(-.02,-.075);s.lineTo(-.1,-.075);s.lineTo(-.1,-.1);const g=new THREE.ExtrudeGeometry(s,{depth:1.4,bevelEnabled:false});g.translate(0,0,-.7);return g;})();
-  for(let r=0;r<2;r++)for(let c=0;c<6;c++){const b=add(bx(bar,MAT.steel,-1.9+c*.76,.3+r*.56,0,.74,.54,.14,1.4));b.rotation.z=rand(-.04,.04);if(r)mesh(tbox(.72,.06,.2,1),M(0xf4f7fb,{roughness:.6}),b,0,.29,0);}
-  for(const x of [-2.35,0,2.35])inst(ib,MAT.steel,bar,x,.7,-.05,Math.PI/2,0,0);
-  for(const [x,z] of [[-3.6,2.4],[3.7,2.6]]){const hg=new THREE.Group();hg.position.set(x,.45,z);g.add(hg);for(const r of [[0,0,0],[Math.PI/2,0,.6],[0,Math.PI/2,Math.PI/2+.6]])inst(ib,MAT.steel,hg,0,0,0,r[0]+.6,r[1],r[2],1,1,.8);}
-  const hut=new THREE.CylinderGeometry(1.6,1.6,4.6,20,1,true,0,Math.PI);hut.attributes.uv.array.forEach((v,i,a)=>a[i]=v*(i%2?2:3));inst(hut,MAT.corr,g,0,0,-2.6,0,0,Math.PI/2);inst(tbox(.06,1.6,3.2,1),MAT.steel,g,2.3,.8,-2.6);
-  for(let i=0;i<7;i++){const s=decal(new THREE.MeshBasicMaterial({map:FX.snow,transparent:true,depthWrite:false,opacity:.85}),0,0,rand(1.5,3));g.add(s);s.position.set(rand(-3.5,3.5),.015,rand(-2,3));}}
- if(ti!==3){const wd=ti===1?MAT.concrete:MAT.planks;inst(tbox(.18,1.1,3.2,1),wd,g,-2.85,.55,.2);inst(tbox(.18,1.1,3.2,1),wd,g,2.85,.55,.2);}
- for(const x of [3.05,3.95])inst(tbox(.16,2,.16,1.5),MAT.planks,g,x,1,2.1);inst(tbox(1.1,.18,.18,1.5),MAT.planks,g,3.5,1.95,2.1);
- flagPole(g,-3.1,1.9,ti,3.6);flagPole(g,2.9,-1.9,ti,3.2);
+ const S=[],spot=(name,x,z,ch,pd,y)=>S.push({name,lx:x,lz:z,y:y||0,coverHeight:ch,peekDir:pd}),brk=tbox(.76,.38,.42,1.6),glass=M(0x14181c,{metalness:.6,roughness:.25});
+ const sub=(x,z,ry,par)=>{const v=new THREE.Group();v.position.set(x,0,z);v.rotation.y=ry||0;(par||g).add(v);v.updateMatrixWorld(true);return v;};
+ if(ti===0){// LULA: ruined brick trench + wrecked pickup, red barricade cloth
+  const hs=[2,3,1,3,2];for(let c=0;c<5;c++)for(let r=0;r<hs[c];r++)add(bx(bar,MAT.brick,-2.1+c*.78+(r%2?.18:0),.2+r*.39,0,.76,.38,.46,1.6)).rotation.z=rand(-.05,.05);
+  {const cg=new THREE.PlaneGeometry(1.9,.9,10,5),p=cg.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,Math.sin((y/.9+.5)*Math.PI)*.12+hj(x,y,1)*.03);}cg.computeVertexNormals();
+   const cl=add(mesh(cg,M(0xb8261e,{roughness:.95,side:THREE.DoubleSide}),bar,-1.32,.58,.27));cl.scale.set(.75,.85,.6);cl.rotation.x=.06;cl.rotation.z=.04;}
+  for(const x of [-2.1,1.02])add(mesh(pillow,MAT.burlap,bar,x,.91,0)).rotation.y=rand(-.15,.15);
+  const pk=sub(3.0,1.25,-.45),paint=PBR('steel',{color:0x8c3328,metalness:.35});pk.rotation.z=.06;
+  inst(tbox(1.8,.42,4.2,1),MAT.rust,pk,0,.6,0);inst(tbox(1.76,.78,1.5,1),paint,pk,0,1.2,.55,.04,0,0);inst(tbox(1.76,.34,1.2,1),paint,pk,0,.95,1.75,.2,0,.05);inst(tbox(1.55,.55,.05,1),glass,pk,0,1.32,1.33,-.45,0,0);
+  for(const s of [-1,1])inst(tbox(.08,.45,2,1),paint,pk,s*.85,1.02,-1.05);inst(tbox(1.7,.08,2,1),MAT.rust,pk,0,.83,-1.05);for(const [x,z] of [[-.92,1.35],[.92,1.35],[-.92,-1.35]])inst(WHEEL,MAT.dark,pk,x,.4,z,0,0,Math.PI/2);
+  inst(WHEEL,MAT.dark,g,4.4,.15,-1.0);const lw=sub(-3.3,1.6,.35),lh=[3,2,4,1];for(let c=0;c<4;c++)for(let r=0;r<lh[c];r++)inst(brk,MAT.brick,lw,(c-1.5)*.78+(r%2?.18:0),.19+r*.39,0,0,0,rand(-.04,.04));
+  for(let i=0;i<8;i++)inst(brk,MAT.brick,g,rand(-4.4,-2.4),.12,rand(2.1,2.8),rand(-.5,.5),rand(0,3),rand(-.4,.4),.8,.8,.8);
+  crate(g,-2.0,0,-.45,.8,.1);crate(g,-1.95,.64,-.42,.7);crate(g,-2.9,0,-.7,.65,.3);crate(g,-2.0,1.2,-.45,.5);
+  inst(tbox(1.8,.45,.5,1),MAT.brick,g,.8,.22,3.95,0,.1,0);for(let i=0;i<12;i++)inst(brk,MAT.brick,g,.8+rand(-1,1),rand(.1,.55),3.95+rand(-.35,.35),rand(-.6,.6),rand(0,3),rand(-.6,.6));crate(g,1.95,0,3.85,.7,.5);
+  spot('centro',-.4,.85,1.0,'up');spot('muro-esq',-3.2,.6,1.3,'right');spot('picape',2.0,-.35,1.5,'left');spot('caixotes',-1.3,-1.2,1.6,'up');spot('escombros',.8,3.2,.8,'up');}
+ if(ti===2){// BOLSO: rocky dirt mound + reinforced concrete wall, sandbag nest, fuel drums, ammo boxes
+  for(let c=0;c<4;c++){const x=-2.15+c*.86;add(bx(bar,MAT.concrete,x,.55,0,.82,1.1,.32,1));add(bx(bar,M(0xf6d02f,{roughness:.8}),x,.85,.165,.5,.06,.01));}
+  for(const x of [-2.6,-1.72,-.86,0,.82])inst(tbox(.12,1.35,.12,1),MAT.steel,bar,x+.03,.67,-.2);for(let i=0;i<6;i++)add(mesh(pillow,MAT.burlapOl,bar,-2.3+i*.62,1.23,0)).rotation.y=rand(-.1,.1);
+  const MX=2.7,MZ=.6,mh=(x,z)=>1.2*Math.sqrt(Math.max(0,1-((x-MX)/2.3)**2-((z-MZ)/2)**2)),mg=new THREE.IcosahedronGeometry(1,4),mp=mg.attributes.position;
+  for(let i=0;i<mp.count;i++){const x=mp.getX(i),y=mp.getY(i),z=mp.getZ(i),j=1+hj(x,y,z)*.06+Math.sin(x*5+z*3)*.05;mp.setXYZ(i,x*j,Math.max(-.2,y)*j,z*j);}mg.attributes.uv.array.forEach((v,i,a)=>a[i]=v*4);smoothSeams(mg);
+  inst(mg,MAT.mud,g,MX,0,MZ,0,.4,0,2.3,1.2,2.0);const rockG=new THREE.DodecahedronGeometry(1,0);for(let i=0;i<10;i++){const a=rand(0,6.28),s=rand(.18,.42);inst(rockG,MAT.concrete,g,MX+Math.cos(a)*rand(1.7,2.4),s*.4,MZ+Math.sin(a)*rand(1.5,2.0),rand(0,3),rand(0,3),0,s,s*.7,s);}
+  for(let i=0;i<6;i++){const a=-1.1+i*.44,x=MX+Math.sin(a)*.8,z=MZ+.15+Math.cos(a)*.8;inst(pillow,MAT.burlapOl,g,x,mh(x,z)+.06,z,0,a,0);inst(pillow,MAT.burlapOl,g,x*.98+MX*.02,mh(x,z)+.3,z-.03,0,a+.1,0);}
+  const fuel=[PBR('steel',{color:0x4e5a2e,metalness:.4}),PBR('steel',{color:0x8a2e22,metalness:.4})];for(const [x,z,f] of [[-3.3,1.5],[-3.0,2.15],[-3.8,2.1],[-2.6,1.6,1]])inst(barrelG,pick(fuel),g,x,f?.34:.5,z,f?Math.PI/2:0,rand(0,6),0);
+  const ammoM=PBR('steel',{color:0x5d6a35,metalness:.3});for(let i=0;i<3;i++)inst(tbox(.8,.38,.5,1),ammoM,g,-3.4,.19+i*.38,.35,0,.12*i,0);inst(tbox(.8,.38,.5,1),ammoM,g,.2,.19,-1.5,0,.4,0);
+  inst(tbox(2.2,1.7,.35,.8),MAT.concrete,g,-1.7,.85,-1.6);inst(tbox(2.2,.3,1.0,.8),MAT.concrete,g,-1.7,.15,-1.95);inst(tbox(2.0,.12,.02,1),M(0xf6d02f),g,-1.7,1.25,-1.42);
+  const hb=tbox(.12,1.5,.12,1.5);for(const [rx,ry,rz] of [[.9,0,0],[0,0,.9],[-.7,1.1,-.5]])inst(hb,MAT.rust,g,-1.3,.5,4.3,rx,ry,rz);
+  for(let i=0;i<4;i++)inst(pillow,MAT.burlapOl,g,-1.6+i*.6,.13,3.8,0,rand(-.1,.1),0);for(let i=0;i<3;i++)inst(pillow,MAT.burlapOl,g,-1.3+i*.6,.37,3.8,0,rand(-.1,.1),0);
+  spot('centro',-.8,.85,1.25,'up');spot('morro',MX-.1,.45,.55,'up',1.1);spot('tambores',-2.7,.4,1.0,'right');spot('muro',-.4,-2.15,1.7,'left');spot('avanco',-.7,3.15,.6,'up');}
+ if(ti===1){// TRUMP: urban steel barricade + overturned armored humvee, jersey barriers, plating, barrels
+  const jg=jerseyG();for(let c=0;c<5;c++){const x=-1.25+c*.76;add(mesh(jg,MAT.concrete,bar,x,0,0));add(bx(bar,MAT.gold,x,1.02,0,.7,.05,.24));add(bx(bar,M(0x1d3f99),x,.45,.2,.7,.12,.02));}
+  const navy=PBR('steel',{color:0x34404f,metalness:.5}),hv=sub(-3.05,.7,.25),up=new THREE.Group();up.position.y=1.9;up.rotation.z=Math.PI-.08;hv.add(up);
+  inst(tbox(2.1,.8,4.0,1),navy,up,0,.85,0);inst(tbox(1.95,.72,1.9,1),navy,up,0,1.55,-.35);inst(tbox(2.0,.25,1.2,1),navy,up,0,1.3,1.35,-.1,0,0);inst(tbox(1.8,.4,.05,1),glass,up,0,1.6,.62);inst(tbox(1.7,.15,3.6,1),MAT.dark,up,0,.4,0);
+  for(const s of [-1,1]){inst(tbox(.02,.14,3.8,1),MAT.gold,up,s*1.06,.95,0);for(const z of [-1.35,1.35])inst(WHEELH,MAT.dark,up,s*1.08,.48,z,0,0,Math.PI/2);}
+  for(const [x,z,ry] of [[2.6,1.55,.5],[3.45,1.0,-.3],[4.15,.25,.7]])inst(tbox(1.25,1.55,.08,1),MAT.steel,g,x,.78,z,0,ry,rand(-.05,.05));
+  const blu=PBR('steel',{color:0x24418a,metalness:.4});inst(barrelG,blu,g,3.4,.5,-.5);inst(barrelG,blu,g,4.0,.5,-1.05);inst(barrelG,blu,g,3.7,.34,.35,Math.PI/2,.4,0);inst(barrelG,MAT.rust,g,-.3,.5,-2.0);
+  inst(jg,MAT.concrete,g,.55,0,3.95,0,.45,0);inst(jg,MAT.concrete,g,1.5,0,3.95,0,-.45,0);
+  const crM=PBR('steel',{color:0x4a5560,metalness:.5});inst(tbox(.9,.6,.7,1),crM,g,1.15,.3,-.5);inst(tbox(.9,.6,.7,1),crM,g,1.2,.9,-.5,0,.15,0);inst(tbox(.9,.6,.7,1),crM,g,2.05,.3,-.6,0,-.1,0);
+  const star=new THREE.Shape();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?.12:.3;star[i?'lineTo':'moveTo'](Math.cos(a)*r,-Math.sin(a)*r);}mesh(new THREE.ExtrudeGeometry(star,{depth:.05,bevelEnabled:false}),MAT.gold,g,1.02,.62,4.32);
+  inst(tbox(1.2,.02,2.8,1),M(0xb3222c,{roughness:.9}),g,.3,.06,.2);
+  spot('centro',.3,.85,1.0,'up');spot('humvee',-1.9,-.7,1.9,'right');spot('placas',2.4,.1,1.5,'left');spot('caixas',1.3,-1.3,1.2,'up');spot('avanco',1.0,3.25,1.0,'up');}
+ if(ti===3){// PUTIN: heavy timber log bunker + crumbled stone ruin, munition crates, chevaux-de-frise
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++){const l=add(mesh(GEO.cyl,MAT.bark,bar,-1.55+c*1.55+(r%2?.22:0),.19+r*.35,0,.19,1.5,.19));l.rotation.z=Math.PI/2;l.rotation.y=rand(-.04,.04);}
+  for(const x of [-2.45,2.6])inst(tbox(.24,1.4,.24,1.5),MAT.wood,bar,x,.7,-.22);
+  const bk=sub(-3.85,-.75,.3);for(const [x,z] of [[-1.05,-.95],[1.05,-.95],[-1.05,.95],[1.05,.95]])inst(tbox(.26,1.9,.26,1.5),MAT.wood,bk,x,.95,z);
+  for(let i=0;i<6;i++)inst(GEO.cyl,MAT.bark,bk,0,1.98,-1.1+i*.44,0,0,Math.PI/2,.21,2.7,.21);inst(tbox(2.6,.12,2.8,1),MAT.mud,bk,0,2.2,0);
+  for(let r=0;r<3;r++){inst(GEO.cyl,MAT.bark,bk,0,.2+r*.38,1.05,0,0,Math.PI/2,.2,2.5,.2);inst(GEO.cyl,MAT.bark,bk,-1.12,.2+r*.38,0,Math.PI/2,0,0,.2,2.1,.2);}
+  const st=[3,4,2,1,3];for(let c=0;c<5;c++)for(let r=0;r<st[c];r++)inst(tbox(.6,.45,.5,1.2),r%2?MAT.brick:MAT.concrete,g,2.2+c*.6,.22+r*.45,1.2,0,rand(-.06,.06),rand(-.05,.05));
+  for(let c=0;c<3;c++)for(let r=0;r<3-c;r++)inst(tbox(.5,.45,.6,1.2),MAT.concrete,g,4.75,.22+r*.45,.75-c*.6);for(let i=0;i<7;i++)inst(tbox(.5,.4,.45,1.2),MAT.concrete,g,rand(2,4.6),.15,rand(1.6,2.4),rand(-.5,.5),rand(0,3),rand(-.5,.5));
+  crate(g,1.2,0,-.5,.9,.1);crate(g,1.3,.72,-.5,.7,-.1);crate(g,2.2,0,-.7,.8);inst(tbox(1.0,.3,.45,1),MAT.wood,g,.3,.15,-.45,0,.3,0);
+  for(const [x,y] of [[-1.25,.2],[-.85,.2],[-.45,.2],[-1.05,.55],[-.65,.55]])inst(GEO.cyl,MAT.bark,g,x+.2,y,3.85,Math.PI/2,0,0,.19,1.8,.19);
+  inst(GEO.cyl,MAT.wood,g,.9,.5,4.6,0,0,Math.PI/2,.12,3.2,.12);for(let k=0;k<6;k++){const x=.9-1.3+k*.52;inst(GEO.cyl,MAT.wood,g,x,.5,4.6,.8,0,0,.05,1.6,.05);inst(GEO.cyl,MAT.wood,g,x,.5,4.6,-.8,0,0,.05,1.6,.05);}
+  inst(coil,MAT.wire,g,.9,0,5.3,0,0,0,1,.8,1,false);
+  for(let i=0;i<7;i++){const s=decal(new THREE.MeshBasicMaterial({map:FX.snow,transparent:true,depthWrite:false,opacity:.85}),0,0,rand(1.5,3));g.add(s);s.position.set(rand(-3.5,3.5),.015,rand(-2,3));}
+  spot('centro',.2,.85,1.05,'up');spot('bunker',-2.0,0,1.4,'right');spot('ruina',2.6,.2,1.3,'left');spot('municao',1.3,-1.3,1.4,'up');spot('avanco',-.6,3.2,.7,'up');}
+ flagPole(g,-4.2,-2.3,ti,3.6);flagPole(g,4.2,-2.3,ti,3.2);
  // bleachers: wide elevated stadium arc wrapping the arena behind each base (fans face the battle, always above the trench walls)
  const D=Math.hypot(T.pos[0],T.pos[1]),bl=new THREE.Group();bl.position.z=D;g.add(bl);let seats=[];
  const seatM=[MAT.plankRed,M(0x1d3f99,{roughness:.6}),MAT.plankYel,PBR('planks',{color:0x9aa2aa})][ti],frameM=[MAT.planks,MAT.concrete,PBR('steel',{color:0x5a6a32,metalness:.4}),MAT.steel][ti];
@@ -171,11 +224,12 @@ function makeBase(ti){const T=TEAMS[ti],g=new THREE.Group();g.position.set(T.pos
   if(ti===1)inst(new THREE.CylinderGeometry(.05,.05,wW,8),MAT.gold,bl,p.x,wH+.05,p.z,0,-a,Math.PI/2);}
  for(const a of [-.36,0,.36]){const p=arc(a,RB-.16,0),m=bannerBoard(bl,ti,wH-.75,p.z,a?5:7);m.position.x=p.x;m.rotation.y=-a;}
  for(const s of [-1,1]){const p=arc(s*(SPAN+.02),RB-.4,0);flagPole(bl,p.x,p.z,ti,wH+2.2);const p2=arc(s*(SPAN+.02),R0-.3,0);flagPole(bl,p2.x,p2.z,ti,3.4);}
- const lp=new THREE.Group();lp.position.set(-3.3,0,-.9);g.add(lp);inst(new THREE.CylinderGeometry(.05,.07,3,8),MAT.dark,lp,0,1.5,0);
+ const lp=new THREE.Group(),LP=[[1.9,-2.1],[-1.4,-2.3],[1.3,-2.2],[-.9,-2.2]][ti];lp.position.set(LP[0],0,LP[1]);g.add(lp);inst(new THREE.CylinderGeometry(.05,.07,3,8),MAT.dark,lp,0,1.5,0);
  const bulbM=new THREE.MeshStandardMaterial({color:0xfff0c0,emissive:0xffb347,emissiveIntensity:0});mesh(GEO.sph,bulbM,lp,0,3.05,0,.16);
  const pl=new THREE.PointLight(0xffb867,0,16,1.6);pl.position.copy(lp.localToWorld(new V3(0,3,.4)));scene.add(pl);lamps.push({pl,bulbM});
  blocks.sort((a,b)=>b.position.y-a.position.y);
- bases.push({ti,g,bar,blocks,bl,seats,fans:[],gate:new V3(3.5,0,1.2),shake:0});}
+ g.updateMatrixWorld(true);const coverSpots=S.map(s=>{const w=g.localToWorld(new V3(s.lx,0,s.lz));return Object.assign(s,{x:w.x,z:w.z});});
+ bases.push({ti,g,bar,blocks,bl,seats,fans:[],gate:new V3(3.5,0,1.2),shake:0,coverSpots});}
 TEAMS.forEach((t,i)=>makeBase(i));
 const fwd=ti=>{const a=bases[ti].g.rotation.y;return new V3(Math.sin(a),0,Math.cos(a));},right=ti=>{const a=bases[ti].g.rotation.y;return new V3(Math.cos(a),0,-Math.sin(a));};
 const barrierW=ti=>bases[ti].bar.localToWorld(new V3(rand(-1.6,1.6),rand(.4,1),.1));
