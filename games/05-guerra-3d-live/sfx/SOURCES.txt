@@ -17,3 +17,7 @@ Music (sfx/music/, stereo 96k MP3, loudness-normalized ~-16 LUFS, used by the �
 war-epic.mp3    "Five Armies" by Kevin MacLeod (incompetech.com)       CC BY 3.0 — attribution required: "Five Armies" Kevin MacLeod (incompetech.com)
 war-heavy.mp3   "Heavy Battle 1" by MintoDog (opengameart.org/content/heavy-battle-1)   CC0
 war-dark.mp3    "Oppressive Gloom" by Kevin MacLeod (incompetech.com)  CC BY 3.0 — attribution required: "Oppressive Gloom" Kevin MacLeod (incompetech.com)
+
+Etapa 5 voices (sfx/voices/xandao, sfx/voices/toguro): real-voice PT-BR clips from myinstants.com buttons, trimmed + loudness-normalized (~-16 dB mean), mono 44.1k 160k.
+Heads xandao.png (frame from @superxandao YouTube thumbnail, oval cutout) and toguro.png (from @TOGURO2023 YouTube thumbnail, rembg cutout).
+Raw files + scripts: /workspace/guerra-territorio/etapa5-work/

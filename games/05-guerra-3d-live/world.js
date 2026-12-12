@@ -8,6 +8,10 @@ const TEAMS=[
  {key:'trump',name:'TRUMP',alias:['azul','blue'],color:0x2e5fd0,css:'#2e5fd0',acc:'#f2c14e',pos:[11.5,-11.5],pet:'BULLDOGS',petI:'🐶',air:'ÁGUIA',airI:'🦅',bomb:'BOMBA DE OURO',wpn:'minigun',banner:'TEAM TRUMP'},
  {key:'bolsonaro',name:'BOLSO',alias:['verde','green','bolso'],color:0x1f9a4b,css:'#1f9a4b',acc:'#f6d02f',pos:[-11.5,11.5],pet:'PASTORES',petI:'🐕‍🦺',air:'APACHE',airI:'🚁',bomb:'CANISTER',wpn:'shotgun',banner:'TIME BOLSO'},
  {key:'putin',name:'PUTIN',alias:['cinza','amarelo','grey','gray'],color:0x8a96a3,css:'#8a96a3',acc:'#c9d2da',pos:[11.5,11.5],pet:'URSOS',petI:'🐻',air:'DRAGÃO',airI:'🐉',bomb:'MORTEIRO',wpn:'ak',banner:'КОМАНДА ПУТИН'}];
+// Etapa 5: roster switch. Default/?roster=br -> LULA, BOLSO, SUPER XANDÃO (Trump slot), TOGURO (Putin slot). ?roster=intl -> original Trump & Putin (assets kept).
+const ROSTER=(P.get('roster')||'br').toLowerCase()==='intl'?'intl':'br';window.ROSTER=ROSTER;
+if(ROSTER==='br'){TEAMS[1]={key:'xandao',name:'XANDÃO',alias:['azul','blue','xandao','xandão','superxandao','trump'],color:0x2563eb,css:'#2563eb',acc:'#38bdf8',pos:[11.5,-11.5],pet:'PITBULLS',petI:'🐕',air:'DRONE DO XANDÃO',airI:'🎯',bomb:'BOMBA DO HERÓI',wpn:'minigun',banner:'SUPER XANDÃO'};
+ TEAMS[3]={key:'toguro',name:'TOGURO',alias:['cinza','amarelo','grey','gray','laranja','dourado','toguro','putin'],color:0xf59e0b,css:'#f59e0b',acc:'#fbbf24',pos:[11.5,11.5],pet:'MATILHA MAROMBA',petI:'🐺',air:'JATO DA MANSÃO',airI:'✈️',bomb:'SUPINO BOMBA',wpn:'ak',banner:'MANSÃO MAROMBA'};}
 const stage=$('#stage');
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;

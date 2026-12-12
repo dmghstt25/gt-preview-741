@@ -17,7 +17,9 @@ const furTex=(base)=>ctex(128,128,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h)
 const CAP={'lula-picanha-e-cerveja.mp3':'Eu vou comer picanha e tomar uma cerveja!','lula-se-ta-caro-nao-compra.mp3':'Tá caro? É só não comprar, companheiro!','lula-slc-num-compensa-companheiro.mp3':'Se é louco, não compensa, meu caro companheiro!','lula-nao-estamos-no-mesmo-mundo.mp3':'Não estamos vivendo no mesmo mundo!','lula-cade-o-ze-gotinha.mp3':'Cadê o Zé Gotinha?',
  'bolsonaro-acabou-porra.mp3':'Acabou, p*rra!','bolsonaro-pegaram-meu-telefone.mp3':'Pegaram meu telefone!','bolsonaro-so-vou-tomar-um-cafe.mp3':'Ok? Só vou tomar o café.','bolsonaro-canalhas.mp3':'Canalhas! Canalhas mil vezes!','bolsonaro-historico-de-atleta.mp3':'Pelo meu histórico de atleta...',
  'trump-wrong.mp3':'Wrong!','trump-china.mp3':'China!','trump-you-are-fake-news.mp3':'You are fake news!','trump-youre-fired.mp3':"You're fired!",'trump-make-america-great-again.mp3':'We will make America great again!',
- 'putin-nam-skuchno-dvizhuhi.mp3':'Нам скучно, хотим движухи! (tá chato, queremos ação)','putin-vsyu-vodku-vypit-nevozmozhno.mp3':'Всю водку не выпьешь... (não dá pra beber toda a vodka)','putin-rab-na-galerakh.mp3':'Пахал как раб на галерах! (trabalhei como escravo)','putin-s-takoy-skorostyu.mp3':'Вы с такой скоростью читаете? Да!','putin-smekh-vy-menya-rassmeshili.mp3':'(risada) Вы меня рассмешили!'};
+ 'putin-nam-skuchno-dvizhuhi.mp3':'Нам скучно, хотим движухи! (tá chato, queremos ação)','putin-vsyu-vodku-vypit-nevozmozhno.mp3':'Всю водку не выпьешь... (não dá pra beber toda a vodka)','putin-rab-na-galerakh.mp3':'Пахал как раб на галерах! (trabalhei como escravo)','putin-s-takoy-skorostyu.mp3':'Вы с такой скоростью читаете? Да!','putin-smekh-vy-menya-rassmeshili.mp3':'(risada) Вы меня рассмешили!',
+ 'xandao-ultimo-heroi-da-terra.mp3':'Meu nome é Xandão... último herói da Terra!','xandao-sem-pressao-aqui-e-xandao.mp3':'Sem pressão, aqui é Xandão!','xandao-no-fim-da-escuridao.mp3':'Relaxa que no fim da escuridão tem Xandão!','xandao-fogo-nos-pagaos.mp3':'FOGO NOS PAGÃOS!','xandao-nao-fica-ansiosinho.mp3':'Não fica ansiosinho não, aguenta aí!','xandao-bafome.mp3':'BAFOMÉÉÉÉÉ!',
+ 'toguro-venham-na-maciota.mp3':'Sejam bem-vindos, mas venham na maciota, tá certo?','toguro-sabor.mp3':'SABOOOR!','toguro-suco-de-laranja.mp3':'Sinceramente, eu prefiro um suco de laranja.','toguro-fraco-demais.mp3':'Eu não acredito... É fraco demais!','toguro-chegando-shapado.mp3':'Imagina você chegando... SHAPADO! Mano!'};
 function sayLine(ti,force,kind){if(!Snd.playLeaderVoice)return null;const c=chars[ti];if(!c||c.elim)return null;const r=Snd.playLeaderVoice(ti,!!force);if(!r)return null;E4.voices[kind||'event']++;E4.lastVoice=r;
  try{ticker('🗣️ '+TEAMS[ti].name+': "'+(CAP[r.f]||'')+'"',ti);callout(c,'🗣️ '+TEAMS[ti].name+'!');}catch(e){}return r;}
 window.sayLine=sayLine;
@@ -56,7 +58,11 @@ function gear(c){const K=c.kk;if(!K||K.e4)return;K.e4=1;K.c=c;const T=TEAMS[c.ti
 const CAPTX={lula:ctex(256,160,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#d8231f';g.fillRect(0,0,w,14);g.fillRect(0,h-14,w,14);star2d(g,50,80,40,17,'#d8231f');
    g.fillStyle='#111';g.font='900 86px Impact, "Arial Black", sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText('MST',96,86);}),
  trump:ctex(256,160,(g,w,h)=>{g.fillStyle='#c81d28';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='900 92px Impact, "Arial Black", sans-serif';g.fillText('MAGA',w/2,70);
-   g.font='700 26px Arial, sans-serif';g.fillText('★ MAKE AMERICA GREAT AGAIN ★',w/2,134);})};
+   g.font='700 26px Arial, sans-serif';g.fillText('★ MAKE AMERICA GREAT AGAIN ★',w/2,134);}),
+ xandao:ctex(256,160,(g,w,h)=>{g.fillStyle='#1d4ed8';g.fillRect(0,0,w,h);g.fillStyle='#38bdf8';g.fillRect(0,0,w,10);g.fillRect(0,h-10,w,10);g.shadowColor='#fde047';g.shadowBlur=18;g.fillStyle='#fde047';g.textAlign='center';g.textBaseline='middle';g.font='900 128px Impact, "Arial Black", sans-serif';g.fillText('X',w/2,76);g.shadowBlur=0;g.fillStyle='#fff';g.font='900 24px Arial, sans-serif';g.fillText('SUPER XANDÃO',w/2,140);}),
+ toguro:ctex(256,160,(g,w,h)=>{g.fillStyle='#0b0b0b';g.fillRect(0,0,w,h);g.fillStyle='#f59e0b';g.fillRect(0,0,w,8);g.fillRect(0,h-8,w,8);g.fillStyle='#fbbf24';g.textAlign='center';g.textBaseline='middle';g.font='900 104px Impact, "Arial Black", sans-serif';g.fillText('M',w/2,66);g.font='900 25px Arial, sans-serif';g.fillText('MANSÃO MAROMBA',w/2,132);})};
+function glowCap(col,tex,gi,band){const h=capHat(col,tex);h.traverse(o=>{if(o.isMesh&&o.material&&o.material.map===tex){o.material.emissive=new THREE.Color(0xffffff);o.material.emissiveMap=tex;o.material.emissiveIntensity=gi;}});
+ if(band){const b=add(h,new THREE.TorusGeometry(.35,.035,8,32),std(band,{emissive:band,emissiveIntensity:.5,metalness:.4}),0,-.01,0);b.rotation.x=Math.PI/2;}return h;}
 function capHat(col,tex){const g=new THREE.Group(),m=std(col,{roughness:.7});const cr=add(g,new THREE.SphereGeometry(.34,28,14,0,Math.PI*2,0,Math.PI/2),m,0,0,0);cr.scale.set(1,.75,1.02);
  add(g,new THREE.CylinderGeometry(.345,.345,.06,28),m,0,.02,0);const br=add(g,new THREE.CylinderGeometry(.32,.32,.03,28,1,false,-Math.PI/2,Math.PI),m,0,.01,.17);br.scale.set(1,1,.95);br.rotation.x=.12;
  const pl=add(g,new THREE.PlaneGeometry(.36,.225),new THREE.MeshStandardMaterial({map:tex,roughness:.6}),0,.13,.3);pl.rotation.x=-.42;add(g,new THREE.SphereGeometry(.035,10,8),m,0,.255,0);return g;}
@@ -70,7 +76,7 @@ function ushanka(){const g=new THREE.Group(),fur=std(0xffffff,{map:furTex('#3b3c
  add(g,new THREE.BoxGeometry(.66,.2,.14),fur2,0,.06,.33);add(g,new THREE.BoxGeometry(.68,.1,.6),fur2,0,-.02,0);
  for(const s of [-1,1]){const f=add(g,new THREE.BoxGeometry(.11,.42,.3),fur2,s*.39,-.17,0);f.rotation.z=s*.12;add(g,new THREE.BoxGeometry(.015,.18,.015),std(0x222222),s*.4,-.42,.02);}
  const stM=std(0xd52b1e,{emissive:0xd52b1e,emissiveIntensity:.35,metalness:.3});const st=add(g,starGeo(.075,.032,.025),stM,0,.08,.4);add(g,new THREE.CylinderGeometry(.095,.095,.012,20),std(0xe0b030,{metalness:.8,roughness:.3}),0,.08,.4).rotation.x=Math.PI/2;return g;}
-function makeHat(ti){const k=TEAMS[ti].key;const h=k==='lula'?capHat(0xd8231f,CAPTX.lula):k==='trump'?capHat(0xc81d28,CAPTX.trump):k==='bolsonaro'?helmet():ushanka();h.scale.setScalar(1.18);h.traverse(o=>{if(o.isMesh)o.frustumCulled=false;});return h;}
+function makeHat(ti){const k=TEAMS[ti].key;const h=k==='xandao'?glowCap(0x1d4ed8,CAPTX.xandao,.6,0xfde047):k==='toguro'?glowCap(0x0b0b0b,CAPTX.toguro,.35,0xf59e0b):k==='lula'?capHat(0xd8231f,CAPTX.lula):k==='trump'?capHat(0xc81d28,CAPTX.trump):k==='bolsonaro'?helmet():ushanka();h.scale.setScalar(1.18);h.traverse(o=>{if(o.isMesh)o.frustumCulled=false;});return h;}
 function hatOn(c){if(c.hat)return;c.hat=makeHat(c.ti);c.torso.add(c.hat);E4.hats++;}
 const _kkA=kkAttach;kkAttach=function(c,tpl){_kkA(c,tpl);try{gear(c);hatOn(c);}catch(e){console.warn('e4 gear',e);}};
 chars.forEach(c=>{hatOn(c);if(c.kk)try{gear(c);}catch(e){}});
@@ -116,8 +122,10 @@ const _fire=fire;fire=function(c,mult){_fire(c,mult);E4.shots[c.wi]=(E4.shots[c.
 const JV={lula:[['#d6261f','collar','#ffffff','#d6261f'],['#b81c18','band','#ffd23a','#b81c18'],['#ffffff','band','#d6261f','#d6261f'],['#e03a2a','star','#ffffff','#e03a2a']],
  bolsonaro:[['#f7d417','collar','#1f9a4b','#f7d417'],['#1f9a4b','stripes','#f7d417','#1f9a4b'],['#f7d417','band','#2a4fb0','#1f9a4b'],['#1f9a4b','collar','#f7d417','#f7d417']],
  trump:[['#1d3a8a','stars','#ffffff','#1d3a8a'],['#c8323a','stripes','#ffffff','#c8323a'],['#2e5fd0','band','#c8323a','#2e5fd0'],['#ffffff','collar','#c8323a','#1d3a8a']],
- putin:[['#ffffff','tri','#0039a6','#d52b1e'],['#2d3136','tri','#0039a6','#2d3136'],['#3b4a3f','fur','#8a8a8a','#3b4a3f'],['#1c2440','band','#d52b1e','#1c2440']]};
-const CAPC={lula:[0xd6261f,0xffffff,0xffd23a],bolsonaro:[0x1f9a4b,0xf7d417,0x2a4fb0],trump:[0xc8323a,0x1d3a8a,0xffffff],putin:[0x5a5b60,0x3b3c40,0x7a6a58]};
+ putin:[['#ffffff','tri','#0039a6','#d52b1e'],['#2d3136','tri','#0039a6','#2d3136'],['#3b4a3f','fur','#8a8a8a','#3b4a3f'],['#1c2440','band','#d52b1e','#1c2440']],
+ xandao:[['#1d4ed8','x','#fde047','#1d4ed8'],['#0f172a','x','#38bdf8','#2563eb'],['#2563eb','band','#ffffff','#0f172a'],['#111827','x','#ffffff','#111827']],
+ toguro:[['#0b0b0b','mm','#f59e0b','#0b0b0b'],['#f59e0b','mm','#0b0b0b','#f59e0b'],['#111111','band','#fbbf24','#111111'],['#1c1c1c','mm','#fbbf24','#f59e0b']]};
+const CAPC={xandao:[0x1d4ed8,0x0f172a,0x38bdf8],toguro:[0x0b0b0b,0xf59e0b,0xfbbf24],lula:[0xd6261f,0xffffff,0xffd23a],bolsonaro:[0x1f9a4b,0xf7d417,0x2a4fb0],trump:[0xc8323a,0x1d3a8a,0xffffff],putin:[0x5a5b60,0x3b3c40,0x7a6a58]};
 const JC={};
 function jersey(k,i){const id=k+i;if(JC[id])return JC[id];const [bg,kind,a,sl]=JV[k][i];const tex=ctex(128,128,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=a;
   if(kind==='collar'){g.fillRect(0,0,w,16);g.fillRect(0,h-10,w,10);g.fillRect(w*.47,16,w*.06,26);}
@@ -127,6 +135,8 @@ function jersey(k,i){const id=k+i;if(JC[id])return JC[id];const [bg,kind,a,sl]=J
   else if(kind==='stars'){g.fillStyle=a;for(let y=18;y<h;y+=26)for(let x=(y/26|0)%2?24:10;x<w;x+=28)star2d(g,x,y,7,3,a);g.fillStyle='#c8323a';g.fillRect(0,0,w,10);}
   else if(kind==='tri'){if(bg==='#ffffff'){g.fillStyle='#ffffff';g.fillRect(0,0,w,h/3);g.fillStyle='#0039a6';g.fillRect(0,h/3,w,h/3);g.fillStyle='#d52b1e';g.fillRect(0,2*h/3,w,h/3);}
    else{g.fillStyle='#ffffff';g.fillRect(0,44,w,9);g.fillStyle='#0039a6';g.fillRect(0,53,w,9);g.fillStyle='#d52b1e';g.fillRect(0,62,w,9);}}
+  else if(kind==='x'){g.fillRect(0,0,w,9);g.save();g.translate(w/2,h*.55);g.rotate(Math.PI/4);g.fillRect(-7,-38,14,76);g.rotate(-Math.PI/2);g.fillRect(-7,-38,14,76);g.restore();}
+  else if(kind==='mm'){g.fillRect(0,0,w,9);g.textAlign='center';g.textBaseline='middle';g.font='900 64px Impact, "Arial Black", sans-serif';g.fillText('M',w/2,66);g.font='900 11px Arial, sans-serif';g.fillText('MANSÃO MAROMBA',w/2,108);}
   else if(kind==='fur'){g.fillStyle=a;g.fillRect(0,0,w,22);g.fillStyle='rgba(0,0,0,.25)';for(let y=30;y<h;y+=24)g.fillRect(0,y,w,3);g.fillStyle='#d52b1e';g.fillRect(w*.7,40,14,10);}});
  return JC[id]={body:new THREE.MeshStandardMaterial({map:tex,roughness:.8}),sleeve:std(new THREE.Color(sl).getHex(),{roughness:.8})};}
 function styleFan(ti,f){if(!f||f.e4)return;f.e4=1;const k=TEAMS[ti].key,vi=(Math.random()*4)|0,J=jersey(k,vi);
@@ -136,9 +146,9 @@ bases.forEach((b,ti)=>b.fans.forEach(f=>styleFan(ti,f)));
 const _af=addFan;addFan=function(ti,name,url){_af(ti,name,url);const b=bases[ti];styleFan(ti,b.fans[b.fans.length-1]);};
 
 // ================= 5) AERIALS: keep Lula's TUCANO + Bolso's helicopter; Trump -> armed DRONE, Putin -> Sukhoi-style CAÇA =================
-TEAMS[1].air='DRONE MILITAR';TEAMS[1].airI='🎯';TEAMS[3].air='CAÇA SUKHOI';TEAMS[3].airI='✈️';
+if(TEAMS[1].key==='trump'){TEAMS[1].air='DRONE MILITAR';TEAMS[1].airI='🎯';}if(TEAMS[3].key==='putin'){TEAMS[3].air='CAÇA SUKHOI';TEAMS[3].airI='✈️';}
 function wingGeo(pts){const s=new THREE.Shape();pts.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));s.closePath();const g=new THREE.ShapeGeometry(s);g.rotateX(-Math.PI/2);return g;}
-function makeJet(){const g=new THREE.Group(),A={g,wings:[],jet:true,trails:[]},hull=std(0x4c535b,{metalness:.55,roughness:.4}),dk=std(0x2b3036,{metalness:.5,roughness:.45}),red=std(0xd52b1e,{emissive:0x8a1208,emissiveIntensity:.4});
+function makeJet(){const g=new THREE.Group(),A={g,wings:[],jet:true,trails:[]},hull=std(0x4c535b,{metalness:.55,roughness:.4}),dk=std(0x2b3036,{metalness:.5,roughness:.45}),red=TEAMS[3].key==='toguro'?std(0xf59e0b,{emissive:0x8a5a08,emissiveIntensity:.5,metalness:.5,roughness:.35}):std(0xd52b1e,{emissive:0x8a1208,emissiveIntensity:.4});
  add(g,new THREE.CylinderGeometry(.2,.3,3.2,14),hull,0,0,0).rotation.x=Math.PI/2;add(g,new THREE.ConeGeometry(.2,1,14),hull,0,0,2.1).rotation.x=Math.PI/2;
  const cn=add(g,new THREE.SphereGeometry(.2,16,10),new THREE.MeshStandardMaterial({color:0x1b2a3a,metalness:.8,roughness:.1}),0,.2,.95);cn.scale.set(.85,.75,2.6);
  for(const s of [-1,1]){const w=add(g,wingGeo([[.2,.7],[2.1,-.85],[2.1,-1.2],[.2,-1.35]]),new THREE.MeshStandardMaterial({color:0x4c535b,metalness:.5,roughness:.45,side:DS}),0,0,0);w.scale.x=s;
@@ -170,7 +180,7 @@ function air2(ti,o){const c=chars[ti];if(c.dead)return null;const e=enemyOf(ti,o
  const start=baseW(ti,0,1.5,-4),tc=()=>chars[e].root.getWorldPosition(new V3());let t=0,ph=0,fireT=0,mT=.6,ang=0,tt=0,shots=0;const prev=start.clone();g.position.copy(start);cheer(ti,1.3);E4.air[ti]=(E4.air[ti]||0)+1;
  if(J)Snd.jet(start);else Snd.droneBeep(start);
  const A={type:'air',ti,e,upd(dt){t+=dt;tt+=dt;const T=tc();prev.copy(g.position);
-   if(ph===0){g.position.copy(start).add(new V3(0,ease(t/(J?1.1:1.6))*(J?9:7),0));if(t>(J?1.1:1.6)){ph=1;t=0;ticker(TEAMS[ti].airI+' '+TEAMS[ti].air+' DO '+TEAMS[ti].name+' NO AR!',ti);if(J)Snd.jet(g.position);}}
+   if(ph===0){g.position.copy(start).add(new V3(0,ease(t/(J?1.1:1.6))*(J?9:7),0));if(t>(J?1.1:1.6)){ph=1;t=0;ticker(TEAMS[ti].airI+' '+TEAMS[ti].air+(/ D[OA] /.test(TEAMS[ti].air)?'':' DO '+TEAMS[ti].name)+' NO AR!',ti);if(J)Snd.jet(g.position);}}
    else if(ph===1){const k=ease(t/(J?1.3:2)),a=start.clone().setY(J?9:8.5),b=T.clone().add(new V3(0,J?7.5:6.2,0)).addScaledVector(fwd(e),J?9:4.2);g.position.lerpVectors(a,b,k);g.position.y+=Math.sin(k*Math.PI)*2;if(t>(J?1.3:2)){ph=2;t=0;ang=Math.atan2(g.position.z-T.z,g.position.x-T.x);}}
    else if(ph===2){ang+=dt*(J?1.35:.8);const R=J?9:4.5;g.position.set(T.x+Math.cos(ang)*R,(J?7.2:6)+Math.sin(t*2)*.4,T.z+Math.sin(ang)*R);fireT-=dt;mT-=dt;const from=g.position.clone().add(new V3(0,-.4,0));
     if(J){if(fireT<=0){fireT=.1;const to=(chars[e].bhp>0&&Math.random()<.5?barrierW(e):charW(e)).add(new V3(rand(-.4,.4),0,rand(-.4,.4)));shoot(from,to,ti,p=>{spark(p);damage(e,1.4,3);},70);Snd.one('minigun',.4,1.35);}
@@ -196,7 +206,13 @@ const FLAGTX={
   g.fillStyle='#009c3b';g.font='700 13px Arial, sans-serif';g.textAlign='center';g.fillText('ORDEM E PROGRESSO',w/2,h/2-5);g.fillStyle='#fff';for(let i=0;i<22;i++)star2d(g,w/2+rand(-80,80),h/2+rand(15,85),3.5,1.5,'#fff');g.restore();}),
  trump:ctex(760,400,(g,w,h)=>{for(let i=0;i<13;i++){g.fillStyle=i%2?'#ffffff':'#b22234';g.fillRect(0,i*h/13,w,h/13+1);}const cw=w*.4,ch=h*7/13;g.fillStyle='#3c3b6e';g.fillRect(0,0,cw,ch);
   for(let r=0;r<9;r++){const n=r%2?5:6;for(let k=0;k<n;k++)star2d(g,cw/12*(2*k+1+(r%2)),ch/10*(r+1),9,3.8,'#ffffff');}}),
- putin:ctex(600,400,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h/3);g.fillStyle='#0039a6';g.fillRect(0,h/3,w,h/3+1);g.fillStyle='#d52b1e';g.fillRect(0,2*h/3,w,h/3+1);})};
+ putin:ctex(600,400,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h/3);g.fillStyle='#0039a6';g.fillRect(0,h/3,w,h/3+1);g.fillStyle='#d52b1e';g.fillRect(0,2*h/3,w,h/3+1);}),
+ xandao:ctex(600,400,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#1e3a8a');gr.addColorStop(1,'#2563eb');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='#fbbf24';g.fillRect(0,0,w,18);g.fillRect(0,h-18,w,18);
+  g.textAlign='center';g.textBaseline='middle';g.shadowColor='#38bdf8';g.shadowBlur=30;g.fillStyle='#fde047';g.font='900 300px Impact, "Arial Black", sans-serif';g.fillText('X',w/2,h/2-28);g.shadowBlur=0;g.strokeStyle='#0b1b4a';g.lineWidth=6;g.strokeText('X',w/2,h/2-28);
+  g.fillStyle='#0b1b4a';g.fillRect(40,h-112,w-80,72);g.fillStyle='#ffffff';g.font='900 60px Impact, "Arial Black", sans-serif';g.fillText('XANDÃO',w/2,h-74);}),
+ toguro:ctex(600,400,(g,w,h)=>{g.fillStyle='#0b0b0b';g.fillRect(0,0,w,h);g.fillStyle='#f59e0b';g.fillRect(0,0,w,20);g.fillRect(0,h-20,w,20);g.textAlign='center';g.textBaseline='middle';
+  g.beginPath();g.arc(w/2,h/2-30,118,0,7);g.fillStyle='#fbbf24';g.fill();g.fillStyle='#0b0b0b';g.font='900 190px Impact, "Arial Black", sans-serif';g.fillText('M',w/2,h/2-24);
+  g.fillStyle='#fbbf24';g.font='900 54px Impact, "Arial Black", sans-serif';g.fillText('MANSÃO MAROMBA',w/2,h-62);})};
 const flags=[];
 bases.forEach((b,ti)=>{const k=TEAMS[ti].key,tex=FLAGTX[k],fw=k==='trump'?3.6:3.2,fh=fw*(tex.image.height/tex.image.width);const grp=new THREE.Group(),a=(ti%2?-1:1)*.42,R=21.4;
  grp.position.set(R*Math.sin(a),0,-R*Math.cos(a));grp.rotation.y=-a;b.bl.add(grp);const pm=std(0xcfd4da,{metalness:.85,roughness:.3});add(grp,new THREE.CylinderGeometry(.07,.09,9,10),pm,0,4.5,0);

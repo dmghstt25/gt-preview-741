@@ -83,7 +83,7 @@ const WPN=[{n:6,iv:.13,d:1.8},{n:12,iv:.065,d:.9},{n:2,iv:.7,d:.8,pel:4},{n:7,iv
 // Etapa 3: dynamic weapon swapping (index 0 rifle, 1 minigun, 2 shotgun, 3 ak, 4 pistol), funny emotes, floating callouts
 const WNAME=['🔫 RIFLE','🔥 MINIGUN','💥 ESPINGARDA','🔫 AK-47','🔫 PISTOLA'];
 function equip(c,k){if(!c.WS||!c.WS[k])return;c.handMag.visible=false;c.gm.remove(c.W.g);c.W=c.WS[k];c.W.mag.visible=true;c.gm.add(c.W.g);c.handMag=c.HM[k];c.wi=k;c.mag=MAG[k];c.pumpT=0;(c.wHist||(c.wHist={}))[k]=(c.wHist[k]||0)+1;}
-function startSwap(c,time){const o=c.LO.filter(k=>k!==c.wi);c.swapTo=pick(o);c.swapped=0;c.nextSwap=time+rand(12,22);c.path=null;setState(c,'SWAP');callout(c,WNAME[c.swapTo]);}
+function startSwap(c,time){const o=c.LO.filter(k=>k!==c.wi);c.swapTo=pick(o);c.swapped=0;c.nextSwap=time+rand(12,22);c.path=null;setState(c,'SWAP');}
 const EMOTES=[['dance','💃 DANCINHA!'],['flex','💪 OLHA O MUQUE!'],['spin','🌀 GIRO MALUCO!'],['taunt','😤 VEM PRO PAU!'],['wave','👋 ALÔ TORCIDA!']];
 function startEmote(c,time){if(c.dead||c.ctl)return;const e=pick(EMOTES);c.emote=e[0];c.ey=c.root.position.y;c.yaw0=c.yaw;c.lastEmote=time;c.path=null;setState(c,'EMOTE');c.tm=rand(1.8,2.5);callout(c,e[1]);Snd.emote(e[0],charW(c.ti,1));if(e[0]==='wave'||e[0]==='dance')cheer(c.ti,.6);(c.emotes||(c.emotes={}))[e[0]]=(c.emotes[e[0]]||0)+1;}
 const coC={};function coTex(t){if(coC[t])return coC[t];const C=document.createElement('canvas');C.width=512;C.height=128;const g=C.getContext('2d');g.font='700 58px Oswald, Impact, "Arial Narrow", sans-serif';const w=Math.min(500,g.measureText(t).width+64),x=(512-w)/2;
@@ -256,7 +256,7 @@ function makeAir(ti){const g=new THREE.Group(),A={g,wings:[]};const blk=M(0x1515
 function air(ti,o){const c=chars[ti];if(c.dead)return null;const e=enemyOf(ti,o);if(e==null)return null;const U=makeAir(ti),g=U.g;scene.add(g);
  const start=baseW(ti,0,1.5,-4),tc=()=>chars[e].root.getWorldPosition(new V3());let t=0,ph=0,fireT=0,ang=0,prev=start.clone();g.position.copy(start);cheer(ti,1.3);Snd.squawk(ti);
  const A={type:'air',ti,e,upd(dt){t+=dt;const T=tc();prev.copy(g.position);
-   if(ph===0){g.position.copy(start).add(new V3(0,ease(t/1.6)*7,0));if(t>1.6){ph=1;t=0;ticker(TEAMS[ti].airI+' '+TEAMS[ti].air+' DO '+TEAMS[ti].name+' NO AR!',ti);}}
+   if(ph===0){g.position.copy(start).add(new V3(0,ease(t/1.6)*7,0));if(t>1.6){ph=1;t=0;ticker(TEAMS[ti].airI+' '+TEAMS[ti].air+(/ D[OA] /.test(TEAMS[ti].air)?'':' DO '+TEAMS[ti].name)+' NO AR!',ti);}}
    else if(ph===1){const k=ease(t/2),a=start.clone().setY(8.5),b=T.clone().add(new V3(0,6.5,0)).addScaledVector(fwd(e),4);g.position.lerpVectors(a,b,k);g.position.y+=Math.sin(k*Math.PI)*2;if(t>2){ph=2;t=0;ang=Math.atan2(g.position.z-T.z,g.position.x-T.x);}}
    else if(ph===2){ang+=dt*.9;g.position.set(T.x+Math.cos(ang)*4.2,6.2+Math.sin(t*2)*.4,T.z+Math.sin(ang)*4.2);fireT-=dt;
     if(fireT<=0){fireT=ti===3?.12:.22;const from=g.position.clone().add(new V3(0,-.3,0));
