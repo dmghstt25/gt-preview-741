@@ -158,15 +158,19 @@ function makeBase(ti){const T=TEAMS[ti],g=new THREE.Group();g.position.set(T.pos
  if(ti!==3){const wd=ti===1?MAT.concrete:MAT.planks;inst(tbox(.18,1.1,3.2,1),wd,g,-2.85,.55,.2);inst(tbox(.18,1.1,3.2,1),wd,g,2.85,.55,.2);}
  for(const x of [3.05,3.95])inst(tbox(.16,2,.16,1.5),MAT.planks,g,x,1,2.1);inst(tbox(1.1,.18,.18,1.5),MAT.planks,g,3.5,1.95,2.1);
  flagPole(g,-3.1,1.9,ti,3.6);flagPole(g,2.9,-1.9,ti,3.2);
- // bleachers
- const bl=new THREE.Group();bl.position.z=-5.3;g.add(bl);const seats=[];
+ // bleachers: wide elevated stadium arc wrapping the arena behind each base (fans face the battle, always above the trench walls)
+ const D=Math.hypot(T.pos[0],T.pos[1]),bl=new THREE.Group();bl.position.z=D;g.add(bl);let seats=[];
  const seatM=[MAT.plankRed,M(0x1d3f99,{roughness:.6}),MAT.plankYel,PBR('planks',{color:0x9aa2aa})][ti],frameM=[MAT.planks,MAT.concrete,PBR('steel',{color:0x5a6a32,metalness:.4}),MAT.steel][ti];
- for(let r=0;r<3;r++){const y=.45+r*.45,z=-r*1.0;if(ti===1)inst(tbox(8.6,y,1,1),MAT.concrete,bl,0,y/2,z);else{for(let x=-4;x<=4;x+=2)inst(tbox(.14,y,.14,1.5),frameM,bl,x,y/2,z+.3);inst(tbox(8.6,.08,.12,1),frameM,bl,0,y-.18,z+.4);}
-  inst(tbox(8.6,.1,.5,1),seatM,bl,0,y+.02,z+.15);for(let c=0;c<9;c++)seats.push(new V3(-3.6+c*.9,y+.07,z+.05));}
- if(ti===1){for(let x=-4.2;x<=4.2;x+=1.4)inst(new THREE.CylinderGeometry(.03,.03,2.2,8),MAT.gold,bl,x,2.4,-2.4);inst(new THREE.CylinderGeometry(.03,.03,8.6,8),MAT.gold,bl,0,1.9,-2.4,0,0,Math.PI/2);inst(tbox(9,.12,3.2,1),M(0x1d3f99,{roughness:.7}),bl,0,3.5,-1.2,.08,0,0);}
- if(ti===2){const n=mesh(new THREE.PlaneGeometry(9,3.4),new THREE.MeshStandardMaterial({map:FX.net,transparent:true,alphaTest:.4,side:THREE.DoubleSide}),bl,0,3.2,-1.1);n.rotation.x=-Math.PI/2+.15;for(const x of [-4.3,4.3])inst(tbox(.12,3.2,.12,1),frameM,bl,x,1.6,-2.4);}
- if(ti===3)for(const x of [-4.4,4.4])inst(tbox(.2,2.2,3.2,1),MAT.steel,bl,x,1.1,-1);
- bannerBoard(bl,ti,2.05,-2.55,6);inst(tbox(8.8,.9,.12,1),frameM,bl,0,1.85,-2.62);
+ const altM=[M(0xe8e0d0,{roughness:.7}),MAT.gold,M(0x1f9a4b,{roughness:.6}),M(0xd63a32,{roughness:.6})][ti],riserM=ti===1?MAT.concrete:ti===3?MAT.steel:MAT.planks;
+ const SPAN=.68,NS=14,ROWS=4,R0=22.6,RB=R0+ROWS*1.05+.1,arc=(a,R,y)=>new V3(R*Math.sin(a),y,-R*Math.cos(a));
+ for(let r=0;r<ROWS;r++){const R=R0+r*1.05,y=1.5+r*.6,w=2*R*Math.sin(SPAN/NS)+.1;
+  for(let i=0;i<NS;i++){const a=-SPAN+(i+.5)*2*SPAN/NS,p=arc(a,R,0),q=arc(a,R-.3,0);inst(tbox(w,y,1.05,1),riserM,bl,p.x,y/2,p.z,0,-a,0);inst(tbox(w,.1,.42,1),(i+r)%2?seatM:altM,bl,q.x,y+.05,q.z,0,-a,0);}
+  const n=Math.floor(2*SPAN*R/.92);for(let k=0;k<n;k++)seats.push(arc(-SPAN+(k+.5)*2*SPAN/n,R+.12,y+.1));}
+ {let sd=ti*7919+13;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;seats=seats.map(s=>[rnd(),s]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);}
+ const wH=1.5+ROWS*.6+1.3,wW=2*RB*Math.sin(SPAN/NS)+.1;for(let i=0;i<NS;i++){const a=-SPAN+(i+.5)*2*SPAN/NS,p=arc(a,RB,0);inst(tbox(wW,wH,.25,.8),frameM,bl,p.x,wH/2,p.z,0,-a,0);
+  if(ti===1)inst(new THREE.CylinderGeometry(.05,.05,wW,8),MAT.gold,bl,p.x,wH+.05,p.z,0,-a,Math.PI/2);}
+ for(const a of [-.36,0,.36]){const p=arc(a,RB-.16,0),m=bannerBoard(bl,ti,wH-.75,p.z,a?5:7);m.position.x=p.x;m.rotation.y=-a;}
+ for(const s of [-1,1]){const p=arc(s*(SPAN+.02),RB-.4,0);flagPole(bl,p.x,p.z,ti,wH+2.2);const p2=arc(s*(SPAN+.02),R0-.3,0);flagPole(bl,p2.x,p2.z,ti,3.4);}
  const lp=new THREE.Group();lp.position.set(-3.3,0,-.9);g.add(lp);inst(new THREE.CylinderGeometry(.05,.07,3,8),MAT.dark,lp,0,1.5,0);
  const bulbM=new THREE.MeshStandardMaterial({color:0xfff0c0,emissive:0xffb347,emissiveIntensity:0});mesh(GEO.sph,bulbM,lp,0,3.05,0,.16);
  const pl=new THREE.PointLight(0xffb867,0,16,1.6);pl.position.copy(lp.localToWorld(new V3(0,3,.4)));scene.add(pl);lamps.push({pl,bulbM});

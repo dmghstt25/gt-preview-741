@@ -5,11 +5,18 @@ const UP=new V3(0,1,0),cpos=ti=>chars[ti].root.getWorldPosition(new V3()),alive=
 const SHOTS={
  wide:(t,ti)=>{const a=Cam.ang+t*.035;return {pos:new V3(Math.cos(a)*31,33,Math.sin(a)*31),look:new V3(0,-1,0),fov:66};},
  trench:(t,ti)=>{const p=cpos(ti),f=fwd(ti),r=right(ti);return {pos:p.clone().addScaledVector(r,-2.7).addScaledVector(f,3.0+t*.06).addScaledVector(UP,1.8),look:p.clone().addScaledVector(UP,1.15).addScaledVector(r,-.3),fov:56};},
- crowd:(t,ti)=>({pos:baseW(ti,2.2-t*.15,4.3,-8.8),look:baseW(ti,0,.8,7),fov:56}),
- mud:(t,ti)=>{const e=(ti+3)%4,A=cpos(ti),B=cpos(e),dir=B.clone().sub(A).normalize(),side=new V3(-dir.z,0,dir.x);return {pos:A.clone().lerp(B,.24+t*.012).addScaledVector(side,1.8).setY(.9),look:B.clone().setY(1.2),fov:46};},
- orbit:(t,ti)=>{const p=cpos(ti),a=Cam.ang+t*.28;return {pos:p.clone().add(new V3(Math.cos(a)*4.6,2.3,Math.sin(a)*4.6)),look:p.clone().addScaledVector(UP,1.3),fov:50};},
+ crowd:(t,ti)=>{const b=bases[ti].bl,sg=ti%2?1:-1,P=(a,R,y)=>b.localToWorld(new V3(R*Math.sin(a),y,-R*Math.cos(a)));return {pos:P(sg*(.56-t*.025),18.4,3.4),look:P(sg*(-.12+t*.03),24.2,2.7),fov:50};},
+ mud:(t,ti)=>{const e=(ti+3)%4,A=cpos(ti),B=cpos(e),dir=B.clone().sub(A).normalize(),side=new V3(-dir.z,0,dir.x);return {pos:A.clone().lerp(B,.26+t*.012).addScaledVector(side,1.8).setY(1.35),look:B.clone().setY(1.2),fov:46};},
+ orbit:(t,ti)=>{const p=cpos(ti),a=bases[ti].g.rotation.y+Math.sin(Cam.ang+t*.3)*1.05;return {pos:p.clone().add(new V3(Math.sin(a)*4.6,2.3,Math.cos(a)*4.6)),look:p.clone().addScaledVector(UP,1.3),fov:50};},
  bird:(t,ti)=>{const a=Cam.ang,k=t/7,p0=new V3(Math.cos(a)*-16,27,Math.sin(a)*-16),p1=new V3(Math.cos(a)*16,27,Math.sin(a)*16),pos=p0.lerp(p1,k);return {pos,look:pos.clone().multiplyScalar(.35).setY(0).add(new V3(Math.cos(a+1.57)*4,0,Math.sin(a+1.57)*4)),fov:58};},
- ots:(t,ti)=>{const p=cpos(ti),f=fwd(ti),r=right(ti);return {pos:p.clone().addScaledVector(f,-2.6+t*.08).addScaledVector(r,-1.1).addScaledVector(UP,2.6),look:p.clone().addScaledVector(f,12).addScaledVector(UP,.6),fov:50};}};
+ ots:(t,ti)=>{const p=cpos(ti),f=fwd(ti),r=right(ti);return {pos:p.clone().addScaledVector(f,-1.1+t*.03).addScaledVector(r,-1.05).addScaledVector(UP,ti===2?1.8:2.15),look:p.clone().addScaledVector(f,12).addScaledVector(UP,.9),fov:56};}};
+// safety clamp: never inside a trench back wall/hut/net zone or behind/inside a bleacher
+const _cs=new V3(),_cs2=new V3(),_ray=new THREE.Raycaster();let OCC=null,camPull=1;
+// occlusion: pull the camera in front of any prop/wall/bleacher between it and the action
+function camOcc(p,look){if(!OCC)OCC=scene.children.filter(o=>o.isInstancedMesh&&o!==floor&&o!==field);const d=_cs2.subVectors(p,look),L=d.length();let want=1;
+ if(L>.6&&L<18){d.divideScalar(L);_ray.set(look,d);_ray.far=L;const h=_ray.intersectObjects(OCC,false).find(x=>x.distance>1.1);if(h)want=Math.max(.3,(h.distance-.35)/L);}else d.divideScalar(L||1);
+ camPull+=(want-camPull)*(want<camPull?.6:.08);if(camPull<.999)p.copy(look).addScaledVector(d,L*camPull);}
+function camSafe(p){for(const b of bases){const l=b.g.worldToLocal(_cs.copy(p));if(Math.abs(l.x)<3.6&&l.z<-1.15&&l.z>-4.8&&l.y<2.9){l.z=-1.15;p.copy(b.g.localToWorld(l));}}const r=Math.hypot(p.x,p.z);if(r>22.1&&r<29&&p.y<5.6){p.x*=22.1/r;p.z*=22.1/r;}}
 const ORDER=['wide','trench','crowd','mud','orbit','bird','trench','ots','orbit'];
 function startBlend(d){Cam.from={pos:Cam.cur.pos.clone(),look:Cam.cur.look.clone(),fov:Cam.cur.fov};Cam.bt=0;Cam.bd=d;}
 function nextShot(){let kind;if(Cam.mode==='geral')kind='wide';else{kind=ORDER[Cam.i++%ORDER.length];}const al=alive();let ti=pick(al);
@@ -22,7 +29,7 @@ function updCam(dt){let tg=null;
  if(!tg){Cam.t+=dt;if(!Cam.shot||Cam.t>Cam.dur)nextShot();if(chars[Cam.shot.ti].dead&&Cam.shot.kind!=='wide')nextShot();tg=SHOTS[Cam.shot.kind](Cam.t,Cam.shot.ti);}
  const C=Cam.cur;if(Cam.bt<Cam.bd){Cam.bt+=dt;const k=ease(Cam.bt/Cam.bd);C.pos.lerpVectors(Cam.from.pos,tg.pos,k);C.look.lerpVectors(Cam.from.look,tg.look,k);C.fov=lerp(Cam.from.fov,tg.fov,k);}
  else if(Cam.act){const k=Math.min(1,dt*(tg.damp||5));C.pos.lerp(tg.pos,k);C.look.lerp(tg.look,Math.min(1,k*1.5));C.fov+=(tg.fov-C.fov)*k;}else{C.pos.copy(tg.pos);C.look.copy(tg.look);C.fov=tg.fov;}
- camera.position.copy(C.pos);camera.position.y=Math.max(.35,camera.position.y);if(Cam.shake>0){Cam.shake=Math.max(0,Cam.shake-dt*1.3);camera.position.add(new V3(rand(-1,1),rand(-1,1),rand(-1,1)).multiplyScalar(Cam.shake*.3));}
+ camera.position.copy(C.pos);camera.position.y=Math.max(.35,camera.position.y);camSafe(camera.position);camOcc(camera.position,C.look);if(Cam.shake>0){Cam.shake=Math.max(0,Cam.shake-dt*1.3);camera.position.add(new V3(rand(-1,1),rand(-1,1),rand(-1,1)).multiplyScalar(Cam.shake*.3));}
  if(Math.abs(camera.fov-C.fov)>.01){camera.fov=C.fov;camera.updateProjectionMatrix();}camera.lookAt(C.look);}
 // ---------- sky / weather ----------
 const PRE={dia:{top:0x3f7fcf,hor:0xd4dfe4,sun:0xfff1d6,si:3,sy:30,hs:0xdfeeff,hg:0x6b5a40,hi:1.1,fog:0xb4c4cc,fd:.0105,ex:1.05,lamp:0,night:0,cl:0xffffff,hz:0x7d8c92},
@@ -93,7 +100,7 @@ $('#tTime').onclick=()=>{Sky.mode=TIMES[(TIMES.indexOf(Sky.mode)+1)%4];updToggle
 $('#tCam').onclick=()=>{Cam.mode=Cam.mode==='auto'?'geral':'auto';Cam.act=null;Cam.queue=[];nextShot();updToggles();};
 $('#dockToggle').onclick=()=>document.body.classList.toggle('hideDock');addEventListener('keydown',e=>{if(e.key==='h'||e.key==='H')document.body.classList.toggle('hideDock');});
 if(P.get('live')==='1')document.body.classList.add('hideDock');updToggles();
-TEAMS.forEach((t,i)=>{for(let k=0;k<7;k++)addFan(i,'@'+pick(NAMES));bases[i].fans.forEach(f=>f.cheer=0);});buildBatches();ticker('⚔️ RODADA 1 — GUERRA DE TRINCHEIRA AO VIVO');
+TEAMS.forEach((t,i)=>{for(let k=0;k<45;k++)addFan(i,'@'+pick(NAMES));bases[i].fans.forEach(f=>f.cheer=0);});buildBatches();ticker('⚔️ RODADA 1 — GUERRA DE TRINCHEIRA AO VIVO');
 // ---------- loop ----------
 const clock=new THREE.Clock();let time=0,hudT=0,smokeT=0;const TESTDT=+P.get('testdt')||0;
 function frame(){const dt=TESTDT||Math.min(.05,clock.getDelta());time+=dt;

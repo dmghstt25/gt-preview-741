@@ -167,7 +167,7 @@ function pets(ti,o){const c=chars[ti];if(c.dead)return null;const e=enemyOf(ti,o
    if(ph===0&&t>1.5){ph=1;t=0;ticker(TEAMS[ti].petI+' '+TEAMS[ti].pet+' ATACANDO '+TEAMS[e].name+'!',ti);}else if(ph===1&&t>2.8){ph=2;t=0;}else if(ph===2&&t>2.4){ph=3;t=0;}
    else if(ph===3&&t>1.6){for(const p of pack){smoke(p.g.position);scene.remove(p.g);}return false;}return true;},
   cam(){const c0=pack[1].g.position,T=tgt(),dir=T.clone().sub(c0).setY(0).normalize(),side=new V3(-dir.z,0,dir.x);
-   if(ph===0)return {pos:c0.clone().addScaledVector(dir,3.6).addScaledVector(side,1.2).setY(1.1),look:c0.clone().setY(.6),fov:50};
+   if(ph===0)return {pos:c0.clone().addScaledVector(dir,4.4).addScaledVector(side,-1.6).setY(1.7),look:c0.clone().setY(.55),fov:50};
    if(ph===1)return {pos:c0.clone().addScaledVector(side,4.5).addScaledVector(dir,-1.5).setY(1.8),look:c0.clone().setY(.6),fov:55};
    return {pos:T.clone().addScaledVector(fwd(e),4.5).addScaledVector(right(e),3).setY(2.6),look:T.clone().setY(.9),fov:55};}};
  actors.push(A);return A;}
