@@ -132,10 +132,10 @@ const VO={lula:['lula-picanha-e-cerveja.mp3','lula-se-ta-caro-nao-compra.mp3','l
  bolsonaro:['bolsonaro-acabou-porra.mp3','bolsonaro-pegaram-meu-telefone.mp3','bolsonaro-so-vou-tomar-um-cafe.mp3','bolsonaro-canalhas.mp3','bolsonaro-historico-de-atleta.mp3'],
  putin:['putin-nam-skuchno-dvizhuhi.mp3','putin-vsyu-vodku-vypit-nevozmozhno.mp3','putin-rab-na-galerakh.mp3','putin-s-takoy-skorostyu.mp3','putin-smekh-vy-menya-rassmeshili.mp3'],
  xandao:['xandao-ultimo-heroi-da-terra.mp3','xandao-sem-pressao-aqui-e-xandao.mp3','xandao-no-fim-da-escuridao.mp3','xandao-fogo-nos-pagaos.mp3','xandao-nao-fica-ansiosinho.mp3','xandao-bafome.mp3'],
- toguro:['toguro-em-pleno-2022.mp3','toguro-sabor-energetico.mp3','toguro-shape-fala-por-si.mp3','toguro-descarto.mp3','toguro-ta-louco.mp3'],
+ toguro:['toguro-em-pleno-2022.mp3','toguro-sabor-energetico.mp3','toguro-shape-fala-por-si.mp3','toguro-descarto.mp3'],
  virginia:['virginia-me-mimei.mp3','virginia-hipismo.mp3','virginia-stories.mp3']},VK=TEAMS.map(t=>t.key);
 const VR={raw:{},buf:{},last:{},cur:null,endT:0,ready:0,plays:0,pf:0,dec:null};S.voiceFiles=VO;S.voiceInfo=VR;
-const vurl=(k,f)=>'sfx/voices/'+k+'/'+f;
+const vurl=(k,f)=>'sfx/voices/'+k+'/'+f+'?v=14';
 S.voicePrefetch=function(){if(VR.pf)return;VR.pf=1;for(const k of VK)for(const f of VO[k]){const u=vurl(k,f);VR.raw[u]=fetch(u).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);}};
 S.voiceDecode=function(){const c=this.ctx;if(!c)return null;if(VR.dec)return VR.dec;this.voicePrefetch();
  VR.dec=Promise.all(Object.keys(VR.raw).map(u=>VR.raw[u].then(ab=>ab?new Promise((res,rej)=>{const q=c.decodeAudioData(ab,res,rej);if(q&&q.catch)q.catch(rej);}):null).then(b=>{if(b){VR.buf[u]=b;VR.ready++;}}).catch(()=>{})));return VR.dec;};
