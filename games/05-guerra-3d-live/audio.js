@@ -132,14 +132,16 @@ const VO={lula:['lula-picanha-e-cerveja.mp3','lula-se-ta-caro-nao-compra.mp3','l
  bolsonaro:['bolsonaro-acabou-porra.mp3','bolsonaro-pegaram-meu-telefone.mp3','bolsonaro-so-vou-tomar-um-cafe.mp3','bolsonaro-canalhas.mp3','bolsonaro-historico-de-atleta.mp3'],
  putin:['putin-nam-skuchno-dvizhuhi.mp3','putin-vsyu-vodku-vypit-nevozmozhno.mp3','putin-rab-na-galerakh.mp3','putin-s-takoy-skorostyu.mp3','putin-smekh-vy-menya-rassmeshili.mp3'],
  xandao:['xandao-ultimo-heroi-da-terra.mp3','xandao-sem-pressao-aqui-e-xandao.mp3','xandao-no-fim-da-escuridao.mp3','xandao-fogo-nos-pagaos.mp3','xandao-nao-fica-ansiosinho.mp3','xandao-bafome.mp3'],
- toguro:['toguro-venham-na-maciota.mp3','toguro-sabor.mp3','toguro-suco-de-laranja.mp3','toguro-fraco-demais.mp3','toguro-chegando-shapado.mp3']},VK=TEAMS.map(t=>t.key);
+ toguro:['toguro-em-pleno-2022.mp3','toguro-sabor-energetico.mp3','toguro-shape-fala-por-si.mp3','toguro-descarto.mp3','toguro-ta-louco.mp3'],
+ virginia:['virginia-me-mimei.mp3','virginia-hipismo.mp3','virginia-stories.mp3']},VK=TEAMS.map(t=>t.key);
 const VR={raw:{},buf:{},last:{},cur:null,endT:0,ready:0,plays:0,pf:0,dec:null};S.voiceFiles=VO;S.voiceInfo=VR;
 const vurl=(k,f)=>'sfx/voices/'+k+'/'+f;
 S.voicePrefetch=function(){if(VR.pf)return;VR.pf=1;for(const k of VK)for(const f of VO[k]){const u=vurl(k,f);VR.raw[u]=fetch(u).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);}};
 S.voiceDecode=function(){const c=this.ctx;if(!c)return null;if(VR.dec)return VR.dec;this.voicePrefetch();
  VR.dec=Promise.all(Object.keys(VR.raw).map(u=>VR.raw[u].then(ab=>ab?new Promise((res,rej)=>{const q=c.decodeAudioData(ab,res,rej);if(q&&q.catch)q.catch(rej);}):null).then(b=>{if(b){VR.buf[u]=b;VR.ready++;}}).catch(()=>{})));return VR.dec;};
-S.voiceBus=function(){if(this.vbus)return this.vbus;const c=this.ctx,g=c.createGain(),hp=c.createBiquadFilter(),pk=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=110;pk.type='peaking';pk.frequency.value=2800;pk.Q.value=.9;pk.gain.value=4;
- g.gain.value=1.6;g.connect(hp);hp.connect(pk);pk.connect(this.m);this.vbus=g;return g;};
+S.voiceBus=function(){if(this.vbus)return this.vbus;const c=this.ctx,g=c.createGain(),hp=c.createBiquadFilter(),pk=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=110;pk.type='peaking';pk.frequency.value=2800;pk.Q.value=.9;pk.gain.value=2.2;
+ const lim=c.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=4;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.12;
+ g.gain.value=1.15;g.connect(hp);hp.connect(pk);pk.connect(lim);lim.connect(this.m);this.vbus=g;return g;};
 S.voiceKey=function(t){if(typeof t==='number')return VK[t];t=String(t).toLowerCase();return t==='bolso'?'bolsonaro':t;};
 S.isVoicePlaying=function(){return !!VR.cur;};
 S.duck=function(on){const c=this.ctx;if(!c)return;const t=c.currentTime;if(MU.base0==null)MU.base0=MU.base;MU.base=on?MU.base0*.6:MU.base0;

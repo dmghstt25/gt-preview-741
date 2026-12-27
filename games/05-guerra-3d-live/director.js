@@ -60,7 +60,7 @@ let cdLast=-1;function updDown(){const dn=chars.filter(c=>c.downed&&c.downT>0&&c
  if(dn){const n=Math.ceil(dn.downT);if(n!==cdLast){cdLast=n;el.querySelector('b').textContent=n;el.style.setProperty('--tc',TEAMS[dn.ti].css);el.querySelector('small').textContent='❤️ MANDA CURAR · '+TEAMS[dn.ti].name;el.classList.add('on');el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');Snd.cdTick(n);}Snd.musBoost(1,.6);}
  else if(cdLast!==-1){cdLast=-1;el.classList.remove('on','pulse');}}
 // ---------- sky / weather ----------
-const PRE={dia:{top:0x3f7fcf,hor:0xd4dfe4,sun:0xfff1d6,si:3,sy:30,hs:0xdfeeff,hg:0x6b5a40,hi:1.1,fog:0xb4c4cc,fd:.0105,ex:1.05,lamp:0,night:0,cl:0xffffff,hz:0x7d8c92},
+const PRE={dia:{top:0x1f6ad4,hor:0x7eb6ea,sun:0xfff0cc,si:3.3,sy:30,hs:0xe6f1ff,hg:0x6e5a3c,hi:1.05,fog:0x9ec4e6,fd:.0054,ex:1.06,lamp:0,night:0,cl:0xffffff,hz:0x6ea3d4},
  tarde:{top:0x4a5a9a,hor:0xffa868,sun:0xff9a52,si:2.4,sy:8,hs:0xffc9a0,hg:0x5a4038,hi:.9,fog:0xd8a080,fd:.012,ex:1.05,lamp:.45,night:.2,cl:0xffc0a0,hz:0x6a4a48},
  noite:{top:0x070d1e,hor:0x24304a,sun:0x9fb6ff,si:.55,sy:26,hs:0x4a5a80,hg:0x1a1820,hi:.6,fog:0x1e2840,fd:.014,ex:1.2,lamp:1,night:1,cl:0x3a4460,hz:0x10141e}};
 const Sky={mode:P.get('time')||'auto',t:.05,period:360,rain:P.get('rain')==='1',rainAuto:P.get('rain')==null,rainL:0,nextR:rand(90,170),night:0};
@@ -90,7 +90,7 @@ function updSky(dt,time){if(Sky.mode==='auto')Sky.t+=dt/Sky.period;if(Sky.rainAu
   for(const r of rips){if(r.t>=.8&&Math.random()<dt*6*rl){const p=pick(puddles);r.t=0;r.m.visible=true;r.m.position.set(p.position.x+rand(-.6,.6)*p.scale.x*.6,.02,p.position.z+rand(-.4,.4)*p.scale.y*.6);}}}
  for(const r of rips){if(r.t<.8){r.t+=dt;r.m.scale.setScalar(.1+r.t*.7);r.m.material.opacity=.6*(1-r.t/.8);}else r.m.visible=false;}}
 // ---------- rounds (auto-respawn so a 24h live never stops) ----------
-const Round={n:1,end:false,t:0,wins:[0,0,0,0]};
+const Round={n:1,end:false,t:0,wins:TEAMS.map(()=>0)};
 function newRound(){Round.n++;Round.end=false;for(const c of chars){Object.assign(c,{hp:c.max,bhp:c.bmax,dead:false,downed:false,elim:false,downT:0,emote:null,ctl:null,cel:0,tm:rand(.5,2),nextSwap:time+rand(8,16)});setState(c,'CROUCH');{const s=bases[c.ti].coverSpots[0];c.root.position.set(s.lx,s.y,s.lz);c.spot=0;c.path=null;c.hop=0;equip(c,c.ti);c.mag=MAG[c.ti];}c.root.rotation.x=0;c.leanV=0;c.head.material.rotation=0;c.head.material.color.setHex(0xffffff);refreshBarrier(c.ti);}ticker('⚔️ RODADA '+Round.n+' — FOGO À VONTADE!');}
 function checkRound(dt){if(Round.end){Round.t-=dt;if(Round.t<=0)newRound();return;}const al=chars.filter(c=>!c.dead);if(al.length>1||chars.some(c=>c.downed))return;if(Cam.act&&Cam.act.type==='elimcut'&&actors.includes(Cam.act))return;
  Round.end=true;Round.t=8;const w=al[0]||chars.slice().sort((a,b)=>(b.elimAt||0)-(a.elimAt||0))[0];Round.wins[w.ti]++;w.cel=7.5;cheer(w.ti,2);ticker('🏆 VITÓRIA DO '+TEAMS[w.ti].name+'!',w.ti);Cam.act=null;Cam.queue=[];Cam.shot={kind:'orbit',ti:w.ti};Cam.t=0;Cam.dur=8;startBlend(1.2);
@@ -106,7 +106,7 @@ function updHud(){chars.forEach((c,i)=>{const h=hudEls[i];h.hp.style.width=(c.hp
 // ---------- live hook (Phase 2 TikTok bridge) ----------
 const ALIAS={curar:'heal',rose:'heal',rosa:'heal',granada:'grenade',bomba:'grenade',bomb:'grenade',avanco:'push','avanço':'push',advance:'push',aereo:'drone','aéreo':'drone',air:'drone',cachorros:'dogs',dog:'dogs',pet:'dogs',mascote:'dogs',torcedor:'join',torcida:'join',fan:'join',chuva:'rain',armada:'armada',torcida_armada:'armada',torcidaarmada:'armada','torcida armada':'armada',especial:'armada',special:'armada'};
 window.triggerLiveEvent=function(type,team,payload){payload=payload||{};type=String(type).toLowerCase();type=ALIAS[type]||type;
- let ti=typeof team==='string'&&isNaN(+team)?TEAMS.findIndex(t=>t.key===team.toLowerCase()||t.name.toLowerCase()===team.toLowerCase()||t.alias.includes(team.toLowerCase())):+team;if(!(ti>=0&&ti<4))ti=(Math.random()*4)|0;
+ let ti=typeof team==='string'&&isNaN(+team)?TEAMS.findIndex(t=>t.key===team.toLowerCase()||t.name.toLowerCase()===team.toLowerCase()||t.alias.includes(team.toLowerCase())):+team;if(!(ti>=0&&ti<TEAMS.length))ti=(Math.random()*TEAMS.length)|0;
  if(type==='rain'){Sky.rainAuto=false;Sky.rain=payload.on??!Sky.rain;ticker(Sky.rain?'🌧️ CHUVA NO FRONT!':'☀️ O TEMPO ABRIU');updToggles();return true;}
  if(type==='time'){Sky.mode=payload.mode||'auto';return true;}
  if(Round.end&&type!=='join')return false;const who=payload.user||payload.name,T=TEAMS[ti];let a=null;

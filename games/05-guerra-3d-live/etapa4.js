@@ -19,7 +19,10 @@ const CAP={'lula-picanha-e-cerveja.mp3':'Eu vou comer picanha e tomar uma cervej
  'trump-wrong.mp3':'Wrong!','trump-china.mp3':'China!','trump-you-are-fake-news.mp3':'You are fake news!','trump-youre-fired.mp3':"You're fired!",'trump-make-america-great-again.mp3':'We will make America great again!',
  'putin-nam-skuchno-dvizhuhi.mp3':'Нам скучно, хотим движухи! (tá chato, queremos ação)','putin-vsyu-vodku-vypit-nevozmozhno.mp3':'Всю водку не выпьешь... (não dá pra beber toda a vodka)','putin-rab-na-galerakh.mp3':'Пахал как раб на галерах! (trabalhei como escravo)','putin-s-takoy-skorostyu.mp3':'Вы с такой скоростью читаете? Да!','putin-smekh-vy-menya-rassmeshili.mp3':'(risada) Вы меня рассмешили!',
  'xandao-ultimo-heroi-da-terra.mp3':'Meu nome é Xandão... último herói da Terra!','xandao-sem-pressao-aqui-e-xandao.mp3':'Sem pressão, aqui é Xandão!','xandao-no-fim-da-escuridao.mp3':'Relaxa que no fim da escuridão tem Xandão!','xandao-fogo-nos-pagaos.mp3':'FOGO NOS PAGÃOS!','xandao-nao-fica-ansiosinho.mp3':'Não fica ansiosinho não, aguenta aí!','xandao-bafome.mp3':'BAFOMÉÉÉÉÉ!',
- 'toguro-venham-na-maciota.mp3':'Sejam bem-vindos, mas venham na maciota, tá certo?','toguro-sabor.mp3':'SABOOOR!','toguro-suco-de-laranja.mp3':'Sinceramente, eu prefiro um suco de laranja.','toguro-fraco-demais.mp3':'Eu não acredito... É fraco demais!','toguro-chegando-shapado.mp3':'Imagina você chegando... SHAPADO! Mano!'};
+ 'toguro-em-pleno-2022.mp3':'Em pleno 2022!','toguro-sabor-energetico.mp3':'SABOOOR... energético!','toguro-shape-fala-por-si.mp3':'Vai no shape, tio! O shape que vai dar agressividade, o shape que vai falar por si!','toguro-descarto.mp3':'Pessoas que não estão no meu foco de objetivo, eu descarto.','toguro-ta-louco.mp3':'Você tá louco? Tá falando sério, é isso?',
+ 'virginia-me-mimei.mp3':'Me mimei, me mimei! Vou mostrar pra vocês esse mimo que eu estava ansiosa pra chegar.',
+ 'virginia-hipismo.mp3':'Eu já acordei, já levei Maria Alice no hipismo!',
+ 'virginia-stories.mp3':'Eu já postei 60 mil stories, tô amando!'};
 function sayLine(ti,force,kind){if(!Snd.playLeaderVoice)return null;const c=chars[ti];if(!c||c.elim)return null;const r=Snd.playLeaderVoice(ti,!!force);if(!r)return null;E4.voices[kind||'event']++;E4.lastVoice=r;
  try{ticker('🗣️ '+TEAMS[ti].name+': "'+(CAP[r.f]||'')+'"',ti);callout(c,'🗣️ '+TEAMS[ti].name+'!');}catch(e){}return r;}
 window.sayLine=sayLine;
@@ -60,7 +63,8 @@ const CAPTX={lula:ctex(256,160,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);
  trump:ctex(256,160,(g,w,h)=>{g.fillStyle='#c81d28';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='900 92px Impact, "Arial Black", sans-serif';g.fillText('MAGA',w/2,70);
    g.font='700 26px Arial, sans-serif';g.fillText('★ MAKE AMERICA GREAT AGAIN ★',w/2,134);}),
  xandao:ctex(256,160,(g,w,h)=>{g.fillStyle='#1d4ed8';g.fillRect(0,0,w,h);g.fillStyle='#38bdf8';g.fillRect(0,0,w,10);g.fillRect(0,h-10,w,10);g.shadowColor='#fde047';g.shadowBlur=18;g.fillStyle='#fde047';g.textAlign='center';g.textBaseline='middle';g.font='900 128px Impact, "Arial Black", sans-serif';g.fillText('X',w/2,76);g.shadowBlur=0;g.fillStyle='#fff';g.font='900 24px Arial, sans-serif';g.fillText('SUPER XANDÃO',w/2,140);}),
- toguro:ctex(256,160,(g,w,h)=>{g.fillStyle='#0b0b0b';g.fillRect(0,0,w,h);g.fillStyle='#f59e0b';g.fillRect(0,0,w,8);g.fillRect(0,h-8,w,8);g.fillStyle='#fbbf24';g.textAlign='center';g.textBaseline='middle';g.font='900 104px Impact, "Arial Black", sans-serif';g.fillText('M',w/2,66);g.font='900 25px Arial, sans-serif';g.fillText('MANSÃO MAROMBA',w/2,132);})};
+ toguro:ctex(256,160,(g,w,h)=>{g.fillStyle='#0b0b0b';g.fillRect(0,0,w,h);g.fillStyle='#f59e0b';g.fillRect(0,0,w,8);g.fillRect(0,h-8,w,8);g.fillStyle='#fbbf24';g.textAlign='center';g.textBaseline='middle';g.font='900 104px Impact, "Arial Black", sans-serif';g.fillText('M',w/2,66);g.font='900 25px Arial, sans-serif';g.fillText('MANSÃO MAROMBA',w/2,132);}),
+ virginia:ctex(256,160,(g,w,h)=>{g.fillStyle='#ff4fa8';g.fillRect(0,0,w,h);g.fillStyle='#ffffff';g.fillRect(0,0,w,10);g.fillRect(0,h-10,w,10);g.fillStyle='#ffffff';g.textAlign='center';g.textBaseline='middle';g.font='900 54px Impact, Arial, sans-serif';g.fillText('WEPINK',w/2,78);})};
 function glowCap(col,tex,gi,band){const h=capHat(col,tex);h.traverse(o=>{if(o.isMesh&&o.material&&o.material.map===tex){o.material.emissive=new THREE.Color(0xffffff);o.material.emissiveMap=tex;o.material.emissiveIntensity=gi;}});
  if(band){const b=add(h,new THREE.TorusGeometry(.35,.035,8,32),std(band,{emissive:band,emissiveIntensity:.5,metalness:.4}),0,-.01,0);b.rotation.x=Math.PI/2;}return h;}
 function capHat(col,tex){const g=new THREE.Group(),m=std(col,{roughness:.7});const cr=add(g,new THREE.SphereGeometry(.34,28,14,0,Math.PI*2,0,Math.PI/2),m,0,0,0);cr.scale.set(1,.75,1.02);
@@ -76,7 +80,7 @@ function ushanka(){const g=new THREE.Group(),fur=std(0xffffff,{map:furTex('#3b3c
  add(g,new THREE.BoxGeometry(.66,.2,.14),fur2,0,.06,.33);add(g,new THREE.BoxGeometry(.68,.1,.6),fur2,0,-.02,0);
  for(const s of [-1,1]){const f=add(g,new THREE.BoxGeometry(.11,.42,.3),fur2,s*.39,-.17,0);f.rotation.z=s*.12;add(g,new THREE.BoxGeometry(.015,.18,.015),std(0x222222),s*.4,-.42,.02);}
  const stM=std(0xd52b1e,{emissive:0xd52b1e,emissiveIntensity:.35,metalness:.3});const st=add(g,starGeo(.075,.032,.025),stM,0,.08,.4);add(g,new THREE.CylinderGeometry(.095,.095,.012,20),std(0xe0b030,{metalness:.8,roughness:.3}),0,.08,.4).rotation.x=Math.PI/2;return g;}
-function makeHat(ti){const k=TEAMS[ti].key;const h=k==='xandao'?glowCap(0x1d4ed8,CAPTX.xandao,.6,0xfde047):k==='toguro'?glowCap(0x0b0b0b,CAPTX.toguro,.35,0xf59e0b):k==='lula'?capHat(0xd8231f,CAPTX.lula):k==='trump'?capHat(0xc81d28,CAPTX.trump):k==='bolsonaro'?helmet():ushanka();h.scale.setScalar(1.18);h.traverse(o=>{if(o.isMesh)o.frustumCulled=false;});return h;}
+function makeHat(ti){const k=TEAMS[ti].key;const h=k==='xandao'?glowCap(0x1d4ed8,CAPTX.xandao,.6,0xfde047):k==='toguro'?glowCap(0x0b0b0b,CAPTX.toguro,.35,0xf59e0b):k==='virginia'?capHat(0xff4fa8,CAPTX.virginia):k==='lula'?capHat(0xd8231f,CAPTX.lula):k==='trump'?capHat(0xc81d28,CAPTX.trump):k==='bolsonaro'?helmet():ushanka();h.scale.setScalar(k==='virginia'?0.98:1.18);h.traverse(o=>{if(o.isMesh)o.frustumCulled=false;});return h;}
 function hatOn(c){if(c.hat)return;c.hat=makeHat(c.ti);c.torso.add(c.hat);E4.hats++;}
 const _kkA=kkAttach;kkAttach=function(c,tpl){_kkA(c,tpl);try{gear(c);hatOn(c);}catch(e){console.warn('e4 gear',e);}};
 chars.forEach(c=>{hatOn(c);if(c.kk)try{gear(c);}catch(e){}});
@@ -124,8 +128,9 @@ const JV={lula:[['#d6261f','collar','#ffffff','#d6261f'],['#b81c18','band','#ffd
  trump:[['#1d3a8a','stars','#ffffff','#1d3a8a'],['#c8323a','stripes','#ffffff','#c8323a'],['#2e5fd0','band','#c8323a','#2e5fd0'],['#ffffff','collar','#c8323a','#1d3a8a']],
  putin:[['#ffffff','tri','#0039a6','#d52b1e'],['#2d3136','tri','#0039a6','#2d3136'],['#3b4a3f','fur','#8a8a8a','#3b4a3f'],['#1c2440','band','#d52b1e','#1c2440']],
  xandao:[['#1d4ed8','x','#fde047','#1d4ed8'],['#0f172a','x','#38bdf8','#2563eb'],['#2563eb','band','#ffffff','#0f172a'],['#111827','x','#ffffff','#111827']],
- toguro:[['#0b0b0b','mm','#f59e0b','#0b0b0b'],['#f59e0b','mm','#0b0b0b','#f59e0b'],['#111111','band','#fbbf24','#111111'],['#1c1c1c','mm','#fbbf24','#f59e0b']]};
-const CAPC={xandao:[0x1d4ed8,0x0f172a,0x38bdf8],toguro:[0x0b0b0b,0xf59e0b,0xfbbf24],lula:[0xd6261f,0xffffff,0xffd23a],bolsonaro:[0x1f9a4b,0xf7d417,0x2a4fb0],trump:[0xc8323a,0x1d3a8a,0xffffff],putin:[0x5a5b60,0x3b3c40,0x7a6a58]};
+ toguro:[['#0b0b0b','mm','#f59e0b','#0b0b0b'],['#f59e0b','mm','#0b0b0b','#f59e0b'],['#111111','band','#fbbf24','#111111'],['#1c1c1c','mm','#fbbf24','#f59e0b']],
+ virginia:[['#ff4fa8','band','#ffffff','#ffd6ec'],['#ffd6ec','band','#ff4fa8','#ffffff'],['#ffffff','band','#ff4fa8','#ffb6d9'],['#c2186a','band','#ffd6ec','#ff4fa8']]};
+const CAPC={xandao:[0x1d4ed8,0x0f172a,0x38bdf8],toguro:[0x0b0b0b,0xf59e0b,0xfbbf24],virginia:[0xff4fa8,0xffd6ec,0xffffff],lula:[0xd6261f,0xffffff,0xffd23a],bolsonaro:[0x1f9a4b,0xf7d417,0x2a4fb0],trump:[0xc8323a,0x1d3a8a,0xffffff],putin:[0x5a5b60,0x3b3c40,0x7a6a58]};
 const JC={};
 function jersey(k,i){const id=k+i;if(JC[id])return JC[id];const [bg,kind,a,sl]=JV[k][i];const tex=ctex(128,128,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=a;
   if(kind==='collar'){g.fillRect(0,0,w,16);g.fillRect(0,h-10,w,10);g.fillRect(w*.47,16,w*.06,26);}
@@ -212,7 +217,8 @@ const FLAGTX={
   g.fillStyle='#0b1b4a';g.fillRect(40,h-112,w-80,72);g.fillStyle='#ffffff';g.font='900 60px Impact, "Arial Black", sans-serif';g.fillText('XANDÃO',w/2,h-74);}),
  toguro:ctex(600,400,(g,w,h)=>{g.fillStyle='#0b0b0b';g.fillRect(0,0,w,h);g.fillStyle='#f59e0b';g.fillRect(0,0,w,20);g.fillRect(0,h-20,w,20);g.textAlign='center';g.textBaseline='middle';
   g.beginPath();g.arc(w/2,h/2-30,118,0,7);g.fillStyle='#fbbf24';g.fill();g.fillStyle='#0b0b0b';g.font='900 190px Impact, "Arial Black", sans-serif';g.fillText('M',w/2,h/2-24);
-  g.fillStyle='#fbbf24';g.font='900 54px Impact, "Arial Black", sans-serif';g.fillText('MANSÃO MAROMBA',w/2,h-62);})};
+  g.fillStyle='#fbbf24';g.font='900 54px Impact, "Arial Black", sans-serif';g.fillText('MANSÃO MAROMBA',w/2,h-62);}),
+ virginia:ctex(600,400,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#ff7ac0');gr.addColorStop(1,'#e83d96');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='#ffffff';g.fillRect(0,0,w,16);g.fillRect(0,h-16,w,16);g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffffff';g.font='900 92px Impact, Arial, sans-serif';g.fillText('VIRGINIA',w/2,h/2-28);g.font='900 48px Impact, Arial, sans-serif';g.fillText('WEPINK',w/2,h/2+58);})};
 const flags=[];
 bases.forEach((b,ti)=>{const k=TEAMS[ti].key,tex=FLAGTX[k],fw=k==='trump'?3.6:3.2,fh=fw*(tex.image.height/tex.image.width);const grp=new THREE.Group(),a=(ti%2?-1:1)*.42,R=21.4;
  grp.position.set(R*Math.sin(a),0,-R*Math.cos(a));grp.rotation.y=-a;b.bl.add(grp);const pm=std(0xcfd4da,{metalness:.85,roughness:.3});add(grp,new THREE.CylinderGeometry(.07,.09,9,10),pm,0,4.5,0);
@@ -223,6 +229,6 @@ let fT=0,fN=0;(function wave(){requestAnimationFrame(wave);fT+=.016;if((fN++)%2)
   p[i+2]=Math.sin(x*2.1-fT*5.2+F.ph)*.22*u+Math.sin(x*3.7-fT*7.3+B[i+1]*1.3)*.07*u;p[i+1]=B[i+1]-u*u*.12+Math.sin(x*1.5-fT*4)*.04*u;}F.geo.attributes.position.needsUpdate=true;F.geo.computeVertexNormals();}})();
 
 // ================= per-frame hat follow (head photo top), hidden when down =================
-const _rig=rig;rig=function(c,dt,time){const r=_rig(c,dt,time);const h=c.hat;if(h){h.visible=!c.dead;const hp=c.head.position,sy=c.head.scale.y||1;h.position.set(hp.x,hp.y+sy*.74,hp.z-.03);
- h.rotation.set(c.state==='EMOTE'&&c.emote==='flex'?-.15:0,0,c.state==='EMOTE'&&c.emote==='dance'?Math.sin(c.st*8.5)*.15:0);}return r;};
+const _rig=rig;rig=function(c,dt,time){const r=_rig(c,dt,time);const h=c.hat;if(h){h.visible=!c.dead;const hp=c.head.position,sy=c.head.scale.y||1;const vg=TEAMS[c.ti].key==='virginia';h.position.set(hp.x,hp.y+sy*(vg?.84:.74),hp.z-(vg?.07:.03));
+ h.rotation.set((c.state==='EMOTE'&&c.emote==='flex'?-.15:0)-(vg?.14:0),0,c.state==='EMOTE'&&c.emote==='dance'?Math.sin(c.st*8.5)*.15:0);}return r;};
 })();

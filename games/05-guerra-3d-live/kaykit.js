@@ -50,8 +50,8 @@ const _rig=rig;rig=function(c,dt,time){if(c.kk)return kkRig(c,dt);return _rig(c,
 loadGLB('models/soldier_kk.glb?v=5').then(g=>{const sc=g.scene;sc.updateMatrixWorld(true);kkCalib(sc);const box=new THREE.Box3().setFromObject(sc),H=box.max.y-box.min.y,s=KH/H;
  KK.tpl={scene:sc,anims:g.animations,s,y0:-box.min.y*s};chars.forEach(c=>kkAttach(c,KK.tpl));KK.ready=true;KK.clips=g.animations.length;}).catch(e=>{KK.err.push('soldier '+e);console.warn('kaykit soldier',e);});
 // ---------- mascots (.glb, real skeletal run/attack/idle) ----------
-const PETDEF=[{f:'ShibaInu',tint:0xe8a25a,mix:.35,h:.82,w:1},{f:'Husky',tint:0xf2c14e,mix:.6,h:.86,w:1.32},{f:'Wolf',tint:0x6e4f2e,mix:.55,h:.95,w:1},{f:'Wolf',tint:0xf4f7fb,mix:.7,h:1.25,w:1.18}];
-TEAMS[3].pet='LOBOS SIBERIANOS';TEAMS[3].petI='🐺';
+const PETDEF=[{f:'ShibaInu',tint:0xe8a25a,mix:.35,h:.82,w:1},{f:'Husky',tint:0xf2c14e,mix:.6,h:.86,w:1.32},{f:'Wolf',tint:0x6e4f2e,mix:.55,h:.95,w:1},{f:'Wolf',tint:0xf4f7fb,mix:.7,h:1.25,w:1.18},{f:'ShibaInu',tint:0xff8ec8,mix:.62,h:.8,w:1.05}];
+if(TEAMS[3].key==='putin'){TEAMS[3].pet='LOBOS SIBERIANOS';TEAMS[3].petI='🐺';}
 ['ShibaInu','Husky','Wolf'].forEach(f=>loadGLB('models/'+f+'.glb?v=5').then(g=>{g.scene.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g.scene);
  KK.pets[f]={scene:g.scene,anims:g.animations,H:b.max.y-b.min.y,y0:b.min.y};}).catch(e=>{KK.err.push(f+' '+e);console.warn('pet',f,e);}));
 function petMat(m,D){m=m.clone();const l=m.color.r*.3+m.color.g*.55+m.color.b*.15;if(l>.12)m.color.lerp(new THREE.Color(D.tint),D.mix);return m;}
@@ -60,6 +60,7 @@ makePet=function(ti){const D=PETDEF[ti],P=KK.pets[D.f];if(!P)return _makePet(ti)
  m.traverse(o=>{if(o.isMesh){o.material=Array.isArray(o.material)?o.material.map(x=>petMat(x,D)):petMat(o.material,D);o.castShadow=true;o.frustumCulled=false;}});g.add(m);
  if(ti===1){const col=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,8,20),MAT.gold);col.position.set(0,.62,.3);col.rotation.x=1.25;g.add(col);}
  if(ti===2){const vest=new THREE.Mesh(new THREE.BoxGeometry(.3,.08,.42),M(0x4e5a32));vest.position.set(0,.66,-.02);g.add(vest);}
+ if(ti===4){const bow=new THREE.Mesh(new THREE.SphereGeometry(.08,10,8),M(0xff4fa8));bow.position.set(0,.78,.12);g.add(bow);for(const s of [-1,1]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),M(0xffd6ec));ear.scale.set(1.3,.7,.6);ear.position.set(s*.12,.78,.12);g.add(ear);}}
  const mixer=new THREE.AnimationMixer(m),acts={};P.anims.forEach(cl=>acts[cl.name.split('|').pop()]=mixer.clipAction(cl));const d=()=>new THREE.Object3D();KK.petLive++;
  return {g,head:d(),tail:d(),legs:[d(),d(),d(),d()],kk:{mixer,acts,cur:null,curA:null,lt:null}};};
 const _animPet=animPet;
