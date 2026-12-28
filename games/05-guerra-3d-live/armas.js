@@ -50,7 +50,7 @@ function weaponNew(k){const g=new THREE.Group(),o={g,k},mag=new THREE.Group(),dk
  g.scale.setScalar(s);o.grip=o.grip.clone().multiplyScalar(s);o.fore=o.fore.clone().multiplyScalar(s);return o;}
 A.weaponNew=weaponNew;
 // cada líder ganha duas armas novas no rodízio (a principal continua a mesma)
-const NEWLO={lula:[7,6],xandao:[5,6],bolso:[6,5],toguro:[7,6],virginia:[5,7],trump:[6,5],putin:[5,7]};
+const NEWLO={lula:[7,6],xandao:[5,6],bolso:[6,5],bolsonaro:[6,5],toguro:[7,6],virginia:[5,7],trump:[6,5],putin:[5,7]};
 chars.forEach(c=>{if(!c.WS)return;const add=NEWLO[TEAMS[c.ti].key]||[5,6];add.forEach(k=>{if(c.WS[k])return;const W=weaponNew(k);c.WS[k]=W;c.LO.push(k);const h=W.mag.clone();h.visible=false;c.torso.add(h);c.HM[k]=h;});});
 // ---------- tiro ----------
 const _v=new V3(),UPV=new V3(0,1,0);
