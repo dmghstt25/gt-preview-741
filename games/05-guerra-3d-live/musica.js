@@ -1,8 +1,10 @@
 // Música do jogo: playlist com faixas livres (sequência ou aleatório) + "+ MP3" que aceita vários arquivos de uma vez.
 // O botão MÚSICA alterna: DESLIGADA → JOGO EM SEQUÊNCIA → JOGO ALEATÓRIO → MEUS MP3 EM SEQUÊNCIA → MEUS MP3 ALEATÓRIO.
 // O botão PRÓXIMA pula para a faixa seguinte. Falas dos líderes continuam abaixando a música (mesmo barramento de antes).
+// 10 faixas livres (CC0, Freesound): fontes, autores e datas em sfx/SOURCES.txt. g = ganho para igualar o volume (≈ -15 LUFS).
+window.MUSICAS_LIVRES=[{"f": "livre-01-phonk.mp3", "t": "PHONK", "g": 0.6}, {"f": "livre-02-dark-time.mp3", "t": "DARK TIME", "g": 0.62}, {"f": "livre-03-trap-136.mp3", "t": "TRAP 136", "g": 1.46}, {"f": "livre-04-haha-void.mp3", "t": "HAHA VOID", "g": 0.7}, {"f": "livre-05-broken-07.mp3", "t": "BROKEN 07", "g": 0.88}, {"f": "livre-06-glob-battle.mp3", "t": "GLOB BATTLE", "g": 1.43}, {"f": "livre-07-boss-155.mp3", "t": "BOSS 155", "g": 1.48}, {"f": "livre-08-battle-cry.mp3", "t": "BATTLE CRY", "g": 0.52}, {"f": "livre-09-dark-epic.mp3", "t": "DARK EPIC", "g": 1.08}, {"f": "livre-10-epic-final.mp3", "t": "EPIC FINAL", "g": 1.04}];
 (function(){
-const S=Snd,MU=S.music,V='?v=16';
+const S=Snd,MU=S.music,V='?v=17';
 // faixas do jogo (licenças em sfx/SOURCES.txt); lista vazia de arquivos novos cai nas faixas antigas
 const NEW=(window.MUSICAS_LIVRES||[]).map(t=>({src:'sfx/music/'+t.f+V,title:t.t,gain:t.g||.8}));
 const OLD=[{src:'sfx/music/war-epic.mp3',title:'ÉPICO',gain:1},{src:'sfx/music/war-heavy.mp3',title:'PESADO',gain:1},{src:'sfx/music/war-dark.mp3',title:'TÁTICO',gain:1}];

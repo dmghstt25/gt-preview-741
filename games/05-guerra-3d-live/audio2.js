@@ -1,7 +1,7 @@
 'use strict';
 // ===== audio2.js (v15): real-recording sound banks, variation pools, impacts, footsteps, cinematic stingers, proper ducking,
 //       two original Aura/Phonk tracks and a "+ MP3" button. Loaded right after audio.js; extends Snd. Sources: sfx/SOURCES.txt =====
-(()=>{const S=Snd,V='?v=15';
+(()=>{const S=Snd,V='?v=17';
 // ---------- banks (every family has several takes; never the same take twice in a row) ----------
 const BANK={gun_rifle:3,gun_ak:3,gun_shotgun:3,gun_pistol:3,gun_minigun:3,gun_sniper:3,gun_bazooka:3,flame_loop:1,hit_dirt:4,hit_metal:4,hit_wood:3,hit_whiz:3,boom_big:3,boom_small:3,boom_distant:2,
  whistle:2,step_mud:6,whoosh:3,cine_braam:1,cine_braam_low:1,cine_riser:1,cine_subdrop:1,pw_heal:1,pw_shield:1,pw_siren:1,pw_firework:2,pw_sizzle:1,ui_click:1,ui_pop:1,crowd_applause:1,crowd_clap:1,amb_war_bed:1};
@@ -70,7 +70,7 @@ const _sl=S.startLoops.bind(S);S.startLoops=function(){_sl();const c=this.ctx;if
 const _tk=S.tick.bind(S);S.tick=function(){_tk();if(!this.ctx||!this.ready)return;try{const n=clamp(Sky.night||0,0,1);this.fadeLoop('war',.26+.08*n,2);
  if(this.live()&&Math.random()<.004)this.play2('boom_distant',null,{vol:.35,lp:700,rev:.9,panJ:.9,life:6,pj:.1});}catch(e){}};
 // ---------- music: + 2 original Aura/Phonk tracks and a "+ MP3" button for the owner's own file ----------
-const MTR=S.musicTracks,MU=S.music;MTR.push({src:'sfx/music/phonk-aura.mp3'+V,ic:'cowbell',label:'4·AURA'},{src:'sfx/music/phonk-drift.mp3'+V,ic:'cowbell',label:'5·PHONK'},{src:'',ic:'folder',label:'6·MP3',user:true});
+const MTR=S.musicTracks,MU=S.music;MTR.push({src:'',ic:'cowbell',label:'4·AURA'},{src:'',ic:'cowbell',label:'5·PHONK'},{src:'',ic:'folder',label:'6·MP3',user:true});
 MU.pl.push(null,null,null);MU.gain.push(null,null,null);const NM=MTR.length;// 7 slots: 0 off + 6 tracks
 S.setMusicMode=function(m){m=((m%NM)+NM)%NM;if(MTR[m]&&MTR[m].user&&!MTR[m].src)m=0;MU.mode=m;MU.on=m>0;MU.started=MU.on;const c=this.init();if(!c)return m;if(c.state!=='running')c.resume().catch(()=>{});this.musApply2(1.0);return m;};
 S.cycleMusic=function(){return this.setMusicMode(MU.mode+1);};
@@ -90,7 +90,7 @@ try{const b=document.createElement('button');b.className='mt rv';b.id='tMp3';b.i
  const inp=document.createElement('input');inp.type='file';inp.accept='audio/*,.mp3';inp.style.display='none';inp.onchange=()=>{S.loadUserMp3(inp.files&&inp.files[0]);inp.value='';};
  b.onclick=()=>{S.unlock();inp.click();};$('#tog').insertBefore(b,$('#tMus').nextSibling);document.body.appendChild(inp);
  const st=document.createElement('style');st.textContent='body.hideDock #tMp3{display:none}';document.head.appendChild(st);}catch(e){}
-try{for(const i of [4,5]){const l=document.createElement('link');l.rel='prefetch';l.href=MTR[i].src;l.as='audio';document.head.appendChild(l);}}catch(e){}
+// (as faixas próprias antigas saíram: a playlist nova fica em musica.js)
 // ?music=4 / ?music=5 start a phonk track directly
 {const m=parseInt(P.get('music')||'0',10);if(m>=4&&m<=5){MU.mode=m;MU.on=true;}}
 S.v2=true;})();

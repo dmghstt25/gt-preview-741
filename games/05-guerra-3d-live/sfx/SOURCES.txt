@@ -48,3 +48,36 @@ licença CC0 1.0 (models/q/LICENSE-Quaternius.txt). Arquivos tirados da cópia C
 (public/models, commit fcd215b5), recoloridos por time no código e otimizados (animações não usadas removidas, malha quantizada).
   m_casual2.glb (Lula) · m_suit.glb (Xandão, Trump) · m_adventurer.glb (Bolsonaro) · m_beach.glb (Toguro) · f_casual.glb (Virgínia) · m_swat.glb (Putin)
 A cabeça original dos modelos fica escondida; a cabeça de cada líder continua sendo a foto.
+
+== v16: 10 músicas livres no botão MÚSICA (sfx/music/livre-*.mp3) ==
+Todas CC0 1.0 no Freesound (licença conferida na página de cada uma). Arquivo usado: a versão de alta qualidade que o Freesound publica para ouvir, sem edição; o volume é igualado no jogo.
+  livre-01-phonk.mp3: "Phonk Song [preview]" de Seth_Makes_Sounds, publicado em September 30th, 2023, CC0 1.0 — https://freesound.org/people/Seth_Makes_Sounds/sounds/704410/
+  livre-02-dark-time.mp3: "[FREE] TRAP Type Beat -Dark Time [ HIP HOP ]" de tenxsound, publicado em September 25th, 2023, CC0 1.0 — https://freesound.org/people/tenxsound/sounds/703568/
+  livre-03-trap-136.mp3: "A Trap Beat" de Seth_Makes_Sounds, publicado em February 2nd, 2024, CC0 1.0 — https://freesound.org/people/Seth_Makes_Sounds/sounds/721440/
+  livre-04-haha-void.mp3: "Haha Void - Free Haha Void Type Beat / Instrumental ♡( ◡‿◡ )" de HAHAVOID, publicado em August 17th, 2025, CC0 1.0 — https://freesound.org/people/HAHAVOID/sounds/819834/
+  livre-05-broken-07.mp3: "Soulja Unit - Broken Tune 07" de SouljaUnit, publicado em April 29th, 2026, CC0 1.0 — https://freesound.org/people/SouljaUnit/sounds/852152/
+  livre-06-glob-battle.mp3: "Glob Battle [music]" de Seth_Makes_Sounds, publicado em November 19th, 2023, CC0 1.0 — https://freesound.org/people/Seth_Makes_Sounds/sounds/711442/
+  livre-07-boss-155.mp3: "Boss Battle Loop 1 (155 BPM)" de kanaizo, publicado em June 5th, 2024, CC0 1.0 — https://freesound.org/people/kanaizo/sounds/739177/
+  livre-08-battle-cry.mp3: "Battle Cry" de mellotrix9898, publicado em November 29th, 2024, CC0 1.0 — https://freesound.org/people/mellotrix9898/sounds/771323/
+  livre-09-dark-epic.mp3: "Epic Dark Fantasy" de Daniel Prellball, publicado em September 6th, 2023, CC0 1.0 — https://freesound.org/people/Daniel%20Prellball/sounds/701688/
+  livre-10-epic-final.mp3: "Emotional and Epic Music" de medsbeats, publicado em June 22nd, 2024, CC0 1.0 — https://freesound.org/people/medsbeats/sounds/742672/
+As duas faixas próprias anteriores (phonk-aura e phonk-drift) saíram do jogo.
+
+== v16: efeitos que eram sintetizados trocados por gravações reais CC0 do Freesound (sfx/v2/) ==
+Cortados, com fade e volume igualado (≈ -16 LUFS). Licença CC0 1.0 conferida em cada página.
+  whistle_1.mp3: "Incoming mortar 1" de Zagge28 — https://freesound.org/people/Zagge28/sounds/241840/
+  whistle_2.mp3: "Incoming mortar 2" de Zagge28 — https://freesound.org/people/Zagge28/sounds/241839/
+  whoosh_1.mp3: "Whoosh" de qubodup — https://freesound.org/people/qubodup/sounds/60013/
+  whoosh_2.mp3: "Swosh / Whoosh / Air Cut" de qubodup — https://freesound.org/people/qubodup/sounds/60030/
+  whoosh_3.mp3: "quick woosh" de florianreichelt — https://freesound.org/people/florianreichelt/sounds/683101/
+  pw_heal.mp3: "Heal - Rpg" de colorsCrimsonTears — https://freesound.org/people/colorsCrimsonTears/sounds/562292/
+  pw_shield.mp3: "Force Field 01" de LilMati — https://freesound.org/people/LilMati/sounds/702771/
+  hit_whiz_1.mp3: "Whizzby" de Daleonfire — https://freesound.org/people/Daleonfire/sounds/505238/
+  hit_whiz_2.mp3: "Fly-by whiz SFX (subsonic)" de modusmogulus — https://freesound.org/people/modusmogulus/sounds/789222/
+  hit_whiz_3.mp3: "bullet ricochet" de aust_paul — https://freesound.org/people/aust_paul/sounds/30932/ (só o primeiro ricochete)
+
+== v16: céu e chão do Poly Haven (tex/ph/), CC0 1.0 ==
+  sky_dia.jpg: "Kloofendal 48d Partly Cloudy (Pure Sky)" — https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky (versão JPG, reduzida e cortada na metade de cima)
+  sky_tarde.jpg: "Belfast Sunset (Pure Sky)" — https://polyhaven.com/a/belfast_sunset_puresky (versão JPG, reduzida e cortada)
+  mud_dry.jpg: "Brown Mud Dry" (cor 1k) — https://polyhaven.com/a/brown_mud_dry
+  grass_rock.jpg: "Aerial Grass Rock" (cor 1k) — https://polyhaven.com/a/aerial_grass_rock
