@@ -21,3 +21,23 @@ war-dark.mp3    "Oppressive Gloom" by Kevin MacLeod (incompetech.com)  CC BY 3.0
 Etapa 5 voices (sfx/voices/xandao, sfx/voices/toguro): real-voice PT-BR clips from myinstants.com buttons, trimmed + loudness-normalized (~-16 dB mean), mono 44.1k 160k.
 Heads xandao.png (frame from @superxandao YouTube thumbnail, oval cutout) and toguro.png (from @TOGURO2023 YouTube thumbnail, rembg cutout).
 Raw files + scripts: /workspace/guerra-territorio/etapa5-work/
+
+==== v15 (27-28/12/2026): sfx/v2/ sound banks + 2 phonk tracks. Everything below is CC0 / public domain / Unlicense: no credit required. ====
+Real recordings were taken from the CC0 collection https://github.com/Robj1925/free-sfx-library (each pack's license re-checked in its licenses/ folder):
+  25-CC0-bang-sfx (shot_01-03, bang_01-10, cannon_01-05, fw_01-06)  by rubberduck (OpenGameArt), CC0  -> gun_*, boom_*, pw_firework_*
+  25-CC0-mud-sfx (mud_01-25)                                       by rubberduck (OpenGameArt), CC0  -> step_mud_*, hit_dirt_*
+  75-cc0-breaking-falling-hit-sfx (metal/wood/rock hits & falls)   by rubberduck (OpenGameArt), CC0  -> hit_metal_*, hit_wood_*, debris in boom_*
+  Warfork CC0 assets (machinegun_fire, riotgun_fire_strong, rocket_fire_strong, grenlaunch_strong, rocket/gren explosions, ric1-2)
+                                                                   Team Forbidden, CC0 1.0           -> gun_minigun_*, gun_shotgun_*, gun_bazooka_*, boom_*, hit_metal_*
+  Red Eclipse ambience (war_distant, fire_loop, alarm)             garsipal, CC0                     -> amb_war_bed, flame_loop, pw_sizzle, pw_siren
+  sfx-kit cinematic hits / booms (slam, drum, thunder, sub drop)   Wyzowl, CC0                       -> cine_braam*, cine_subdrop, boom_* tail
+  soundkit (stadium-crowd-applause, crowd-clapping, explosive-impact-whoosh)  Soundza, CC0          -> crowd_applause, crowd_clap, cine_riser
+  + the game's own CC0 Freesound samples above (rifle, ak, shotgun, minigun, explosion) layered into gun_* / boom_*.
+Made by code for this game (own work, CC0): hit_whiz_*, whistle_*, whoosh_*, pw_heal, pw_shield, ui_click, ui_pop.
+Build scripts: tools/realbank.py and tools/sfxgen.py (kept outside the repo, per CLAUDE.md).
+
+Music (original compositions for this game, CC0, safe for TikTok Live: no copyrighted melody or sample):
+  phonk-aura.mp3   "Aura da Trincheira"  128 BPM, cowbell + 808 Aura Phonk
+  phonk-drift.mp3  "Drift no Front"      142 BPM, Drift Phonk
+  Rendered from CC0 drum samples: Stargate sample pack (Fugue State Audio kits, Freesound CC0 snare #501249 by veiler), plopsnd cowbell (Unlicense),
+  sfx-kit 808 bass (Wyzowl, CC0). Button order: OFF -> 1 ÉPICO -> 2 PESADO -> 3 TÁTICO -> 4 AURA -> 5 PHONK -> 6 MP3 (the owner's own file via "+ MP3", never uploaded anywhere).
