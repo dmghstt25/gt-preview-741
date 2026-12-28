@@ -116,7 +116,7 @@ const _uf=updFans;updFans=function(dt,time){_uf(dt,time);for(const b of bases)fo
 // ---------- 9) soldiers: smooth the KayKit body shading (rounded instead of faceted) and round the boxy vest/pouches ----------
 function smoothSkinned(geo){if(geo.userData.vxs)return;geo.userData.vxs=1;try{smoothSeams(geo);}catch(e){}}
 function roundGear(o){if(!o.isMesh||!o.geometry||o.geometry.type!=='BoxGeometry'||!o.userData.e4)return;const p=o.geometry.parameters,r=Math.min(p.width,p.height,p.depth)*.32;if(r<.008)return;o.geometry=RB(p.width,p.height,p.depth,r);}
-const solIv=setInterval(()=>{if(!(window.__KK&&__KK.ready))return;clearInterval(solIv);for(const c of chars){if(!c.kk)continue;c.kk.model.traverse(o=>{if(o.isSkinnedMesh)smoothSkinned(o.geometry);roundGear(o);if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>macro(m,.6));});}},400);
+const solIv=setInterval(()=>{if(!(window.__KK&&__KK.ready))return;clearInterval(solIv);for(const c of chars){if(!c.kk)continue;const fl=c.kk.q;c.kk.model.traverse(o=>{if(o.isSkinnedMesh&&!fl)smoothSkinned(o.geometry);roundGear(o);if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>macro(m,.6));});}},400);
 setTimeout(()=>clearInterval(solIv),40000);
 
 // ---------- 10) apply the macro variation to the whole static world once (shared materials) ----------

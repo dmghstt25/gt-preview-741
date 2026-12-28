@@ -110,7 +110,7 @@ function canHand(){const g=new THREE.Group();P6(g,G6.cyl,MATX.energy,0,.08,0,.04
 function phoneHand(){const g=new THREE.Group();P6(g,G6.box,std(0xffd6ec,{roughness:.3}),0,.08,0,.08,.15,.012);P6(g,G6.box,std(0x111111,{emissive:0x3a2a40,emissiveIntensity:.8}),0,.08,.007,.068,.13,.002);return g;}
 const LEFT={lula:picanha,bolsonaro:fishHand,toguro:canHand,virginia:phoneHand};
 function bodyUp(c){const K=c.kk,key=TEAMS[c.ti].key;if(!K||K.e6)return;K.e6=1;const B=BODY[key];
- if(B){const sc=(b,v)=>{if(b&&v)b.scale.set(v[0],v[1],v[2]);};sc(K.chest,B.chest);sc(K.hips,B.hips);const ua=['upperarml','upperarmr'].map(n=>K.model.getObjectByName(n)),la=['lowerarml','lowerarmr'].map(n=>K.model.getObjectByName(n));
+ if(B){const sc=(b,v)=>{if(b&&v)b.scale.set(v[0],v[1],v[2]);};sc(K.chest,B.chest);sc(K.hips,B.hips);const gb=n=>K.model.getObjectByName(K.bn&&K.bn[n]||n),ua=['upperarml','upperarmr'].map(gb),la=['lowerarml','lowerarmr'].map(gb);
   if(B.ua)ua.forEach(b=>sc(b,B.ua));if(B.la)la.forEach(b=>sc(b,B.la));}
  if(LEFT[key]){const it=LEFT[key]();it.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;}});c.torso.add(it);c.leftItem=it;}
  if(key==='lula'){const sc=new THREE.Group();const tor=P6(sc,new THREE.TorusGeometry(.19,.06,8,20),std(0xd8231f,{roughness:.85}),0,0,0,1,1,1);tor.rotation.x=Math.PI/2;tor.scale.set(1.05,1,.9);
