@@ -18,13 +18,13 @@ try{(MU.pl||[]).forEach(a=>{if(a){a.pause();}});}catch(e){}
 let A=null,AG=null;
 function player(){if(A)return A;const c=S.init();A=new Audio();A.crossOrigin='anonymous';A.preload='auto';
  try{const src=c.createMediaElementSource(A);AG=c.createGain();AG.gain.value=1;src.connect(AG);AG.connect(S.musBus());}catch(e){A.volume=.8;}
- A.addEventListener('ended',()=>next());A.addEventListener('error',()=>{PL.err.push(A.src);setTimeout(()=>next(),400);});return A;}
+ A.addEventListener('ended',()=>next());PL.el=A;A.addEventListener('error',()=>{PL.err.push(A.src);setTimeout(()=>next(),400);});return A;}
 function shuffle(n){const o=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=(Math.random()*(i+1))|0;[o[i],o[j]]=[o[j],o[i]];}return o;}
 function label(){const M=MODES[MU.mode];if(!M)return;const t=PL.cur?PL.cur.title:'';M.label=(M.user?'MP3 ':'')+(t||'MÚSICA').slice(0,9).toUpperCase();if(typeof updToggles==='function')updToggles();}
 function playAt(k){const M=MODES[MU.mode];if(!M||!M.list.length)return;if(PL.order.length!==M.list.length)PL.order=M.shuf?shuffle(M.list.length):[...M.list.keys()];
  PL.idx=((k%M.list.length)+M.list.length)%M.list.length;const T=M.list[PL.order[PL.idx]];PL.cur=T;const a=player();
  if(AG){const c=S.ctx,t=c.currentTime;AG.gain.cancelScheduledValues(t);AG.gain.setValueAtTime(0,t);AG.gain.linearRampToValueAtTime(T.gain||1,t+.6);}
- a.src=T.src;a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{MU.pending=true;});PL.played++;label();}
+ try{a.src=T.src;a.load();const pr=a.play();if(pr&&pr.catch)pr.catch(e=>{PL.err.push('play '+(e&&e.name));MU.pending=true;});}catch(e){PL.err.push('src '+e);MU.pending=true;}PL.played++;label();}
 function next(){if(!MU.mode)return;const M=MODES[MU.mode];if(M.shuf&&PL.idx+1>=PL.order.length)PL.order=shuffle(M.list.length);playAt(PL.idx+1);}
 PL.next=next;
 function busTo(on,fade){const c=S.ctx;if(!c)return;const bus=S.musBus(),t=c.currentTime;bus.gain.cancelScheduledValues(t);bus.gain.setValueAtTime(bus.gain.value,t);bus.gain.linearRampToValueAtTime(on?MU.base:0,t+(fade||.6));}
@@ -33,7 +33,7 @@ S.setMusicMode=function(m){const N=MODES.length;m=((m%N)+N)%N;while(m&&!MODES[m]
  if(!m){busTo(false,.5);setTimeout(()=>{if(!MU.mode&&A)A.pause();},600);PL.cur=null;}
  else{busTo(true,1);const sameList=prev&&MODES[prev]&&MODES[prev].list===MODES[m].list;if(!sameList||!A||A.paused||!PL.cur){PL.order=[];playAt(0);}else{PL.order=MODES[m].shuf?shuffle(MODES[m].list.length):[...MODES[m].list.keys()];label();}}
  const nb=document.getElementById('tNext');if(nb)nb.style.display=m?'':'none';return m;};
-S.cycleMusic=function(){return this.setMusicMode(MU.mode+1);};
+S.cycleMusic=function(){const m=this.setMusicMode(MU.mode+1);try{localStorage.setItem('g3d_music',String(m));}catch(e){}return m;};
 S.musApply=S.musApply2=function(fade){busTo(!!MU.mode,fade);};
 S.musTick=function(){const now=performance.now(),dt=(now-MU.last)/1000;MU.last=now;if(MU.boostT>0){MU.boostT-=dt;if(MU.boostT<=0)MU.boost=0;}
  if(!MU.mode)return;const c=this.ctx;if(!c||c.state!=='running')return;if(!MU.started){this.setMusicMode(MU.mode);return;}
@@ -49,7 +49,15 @@ try{const inp=document.querySelector('body > input[type=file]');if(inp){inp.mult
   b.innerHTML='<span class="mi">'+(ICONS.next||'<svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M5 5l9 7-9 7zM15 5h3v14h-3z"/></svg>')+'</span><small>PRÓXIMA</small>';b.style.display='none';
   b.onclick=()=>{S.unlock();next();};tog.insertBefore(b,(mp||document.getElementById('tMus')).nextSibling);}
  const st=document.createElement('style');st.textContent='body.hideDock #tNext{display:none!important}';document.head.appendChild(st);}catch(e){PL.err.push(String(e));}
-// ?music=1..4 starts a mode directly
-{const m=parseInt(P.get('music')||'0',10);if(m>=1&&m<=2){MU.mode=m;MU.on=true;MU.started=false;}else MU.mode=0;}
+// Música liga sozinha no primeiro toque ou clique na tela (o navegador só deixa tocar som depois de um), a não ser que tenha sido desligada.
+// ?music=0 desliga; ?music=1 sequência; ?music=2 aleatório; links antigos com ?music=3, 4 ou 5 caem na sequência.
+{const q=P.get('music');let saved=null;try{saved=localStorage.getItem('g3d_music');}catch(e){}
+ let m=q!=null?parseInt(q,10):(saved!=null?parseInt(saved,10):1);if(!(m>=0))m=1;if(m>=3&&q!=null)m=1;if(m>=3&&!MINE.length)m=1;
+ MU.mode=0;PL.want=m;
+ const go=e=>{if(PL.started)return;const t=e&&e.target;if(t&&t.closest&&t.closest('#tMus,#tMp3,#tNext,#tSnd'))return;PL.started=1;if(PL.want>0){S.unlock();S.setMusicMode(PL.want);}};
+ if(m>0)['pointerdown','touchend','keydown','click'].forEach(ev=>addEventListener(ev,go,{capture:true}));else PL.started=1;
+ ['tMus','tMp3'].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{PL.started=1;});});}
+// a track the browser refused to start (no tap yet, or a phone that blocked it) gets another try on the next tap
+['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{if(MU.mode&&A&&A.paused&&MU.pending){MU.pending=false;S.unlock();const pr=A.play();if(pr&&pr.catch)pr.catch(()=>{MU.pending=true;});}},{passive:true}));
 if(typeof updToggles==='function')updToggles();
 })();
