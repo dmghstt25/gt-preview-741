@@ -94,7 +94,9 @@ function startEmote(c,time){if(c.dead||c.ctl)return;const e=pick(EMOTES);c.emote
 const coC={};function coTex(t){if(coC[t])return coC[t];const C=document.createElement('canvas');C.width=512;C.height=128;const g=C.getContext('2d');g.font='700 58px Oswald, Impact, "Arial Narrow", sans-serif';const w=Math.min(500,g.measureText(t).width+64),x=(512-w)/2;
  g.fillStyle='rgba(13,14,10,.88)';g.beginPath();if(g.roundRect)g.roundRect(x,16,w,96,18);else g.rect(x,16,w,96);g.fill();g.strokeStyle='#e8b030';g.lineWidth=6;g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,66);
  const tx=new THREE.CanvasTexture(C);tx.colorSpace=THREE.SRGBColorSpace;return coC[t]=tx;}
-function callout(c,t){t=stripEmoji(t);if(!t)return;if(c.co){c.root.remove(c.co.s);c.co.s.material.dispose();}const s=new THREE.Sprite(new THREE.SpriteMaterial({map:coTex(t),transparent:true,depthTest:false}));s.scale.set(2.1,.525,1);s.position.set(0,2.4,0);s.renderOrder=9;c.root.add(s);c.co={s,t:0};}
+// v15: name/callout plate floats above the head photo + hat (it used to sit at a fixed 2.4 m, inside the face and the cap)
+const coY=c=>{const h=c.head;return h&&h.scale.y>.1?h.position.y+h.scale.y*(1-(h.center?h.center.y:0))+(c.hat?.42:.22)+.2:2.4;};
+function callout(c,t){t=stripEmoji(t);if(!t)return;if(c.co){c.root.remove(c.co.s);c.co.s.material.dispose();}const s=new THREE.Sprite(new THREE.SpriteMaterial({map:coTex(t),transparent:true,depthTest:false}));s.scale.set(1.7,.425,1);s.position.set(0,coY(c),0);s.renderOrder=9;c.root.add(s);c.co={s,t:0};}
 const flashM=new THREE.SpriteMaterial({map:FX.flash,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
 function setState(c,s){if(c.state==='RELOAD'){c.W.mag.visible=true;c.handMag.visible=false;}if(c.state==='EMOTE'&&s!=='EMOTE'&&c.ey!=null)c.root.position.y=c.ey;c.state=s;c.st=0;logS(c,s);}
 function fire(c,mult){const wp=WPN[c.wi],t=c.target;if(t<0||chars[t].dead)return;const from=c.W.mz.getWorldPosition(new V3()),tc=chars[t];
@@ -152,7 +154,7 @@ function evade(c,from){if(c.dead||c.ctl||c.cel>0||c.state==='EVADE'||Round.end)r
  c.dodgeClip=Math.random()<.3?'Jump_Full_Short':side>0?'Running_Strafe_Left':'Running_Strafe_Right';c.path=null;c.hop=0;setState(c,'EVADE');}
 const _mv=new V3(),wrapA=a=>((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
 function updChar(c,dt,time){c.st+=dt;const P=persona(c);
- if(c.co){const o=c.co;o.t+=dt;o.s.position.y=2.4+o.t*.3;o.s.material.opacity=clamp(1-(o.t-1.4)/.5,0,1);if(o.t>1.9){c.root.remove(o.s);o.s.material.dispose();c.co=null;}}
+ if(c.co){const o=c.co;o.t+=dt;o.s.position.y=coY(c)+o.t*.3;o.s.material.opacity=clamp(1-(o.t-1.4)/.5,0,1);if(o.t>1.9){c.root.remove(o.s);o.s.material.dispose();c.co=null;}}
  if(c.dead){c.deadT+=dt;if(c.downed&&!Round.end){c.downT-=dt;if(c.downT<=0)eliminate(c);}c.root.rotation.x=Math.max(-1.3,c.root.rotation.x-dt*3);c.head.material.rotation=Math.min(1.2,c.deadT*3);c.head.material.color.setHex(0xa0a0a0);rig(c,dt,time);return;}
  if(c.cel>0){if(c.state!=='CHEER'){settle(c);setState(c,'CHEER');}c.cel-=dt;const by=spotOf(c).y;c.root.position.y=by+Math.abs(Math.sin(time*7))*.5;c.yaw+=dt*2.5;c.root.rotation.y=c.yaw;if(c.cel<=0){c.root.position.y=by;setState(c,'CROUCH');}rig(c,dt,time);return;}
  let yawT=null,yawK=5,freeYaw=false;const p=c.root.position;

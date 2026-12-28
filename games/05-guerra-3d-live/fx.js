@@ -321,7 +321,9 @@
       uTime: { value: 0 },
       uNight: { value: 0 },
       uBlur: { value: 0 },
-      uNeutral: { value: 0 }
+      uNeutral: { value: 0 },
+      uTexel: { value: new THREE.Vector2(1 / 1080, 1 / 1920) },
+      uSharp: { value: 0.42 }
     },
     depthTest: false, depthWrite: false, toneMapped: false,
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
@@ -336,6 +338,8 @@
       'uniform float uNight;',
       'uniform float uBlur;',
       'uniform float uNeutral;',
+      'uniform vec2 uTexel;',
+      'uniform float uSharp;',
       'varying vec2 vUv;',
       'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
       'vec3 worldFromDepth(vec2 uv, float depth){',
@@ -349,6 +353,9 @@
       // tDiffuse holds the display-referred (already tone mapped + sRGB) original frame
       '  vec3 col = texture2D(tDiffuse, uv).rgb;',
       '  if (uNeutral > 0.5) { gl_FragColor = vec4(col, 1.0); return; }',
+      // v15 nitidez: light unsharp mask on the final frame, so textures, faces and HUD-adjacent edges stay crisp (counters the soft look)
+      '  vec3 nb = texture2D(tDiffuse, uv + vec2(uTexel.x, 0.0)).rgb + texture2D(tDiffuse, uv - vec2(uTexel.x, 0.0)).rgb + texture2D(tDiffuse, uv + vec2(0.0, uTexel.y)).rgb + texture2D(tDiffuse, uv - vec2(0.0, uTexel.y)).rgb;',
+      '  col = clamp(col + (col - nb * 0.25) * uSharp, 0.0, 1.0);',
       // desfoque de movimento: camera reprojection, only while the camera really moves, small cap
       '  if (depth < 0.9999 && uBlur > 0.0005) {',
       '    vec3 wp = worldFromDepth(uv, depth);',
@@ -474,6 +481,7 @@
       postMat.uniforms.uSun.value.set(sp.x, sp.y);
       postMat.uniforms.uSunVis.value = sp.vis * (1 - night * 0.65);
       postMat.uniforms.uTime.value = now * 0.001;
+      postMat.uniforms.uTexel.value.set(1 / screenTex.image.width, 1 / screenTex.image.height);
       postMat.uniforms.uNight.value = night;
       postMat.uniforms.uBlur.value = frameN > 2 ? 0.6 : 0;
       postMat.uniforms.uNeutral.value = params.get('neutral') === '1' ? 1 : 0;

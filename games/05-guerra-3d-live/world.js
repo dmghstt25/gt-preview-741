@@ -91,7 +91,13 @@ function wire(x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation
 wire(0,-4.2,0);wire(0,4.2,0);wire(-4.2,0,Math.PI/2);wire(4.2,0,Math.PI/2);
 const crateMats=[['MUNIÇÃO','#e8d9a0'],['AMMO','#f2c14e'],['7.62','#d8e8a0']].map(([l,c])=>{const s=TexGen.crate(l,c);return new THREE.MeshStandardMaterial({map:s.map,bumpMap:s.bumpMap,roughnessMap:s.roughnessMap,bumpScale:1.5});});
 function crate(par,x,y,z,s,ry){inst(new THREE.BoxGeometry(1,1,1),pick(crateMats),par,x,y+s/2,z,0,ry??rand(-.4,.4),0,s*1.3,s*.8,s);}
-const crateG=new THREE.BoxGeometry(1,1,1);crate=function(par,x,y,z,s,ry){inst(crateG,pick(crateMats),par,x,y+s*.4,z,0,ry??rand(-.4,.4),0,s*1.3,s*.8,s);};
+const crateG=new THREE.BoxGeometry(1,1,1);crate=function(par,x,y,z,s,ry){inst(crateG,pick((par&&par.userData.crateMats)||crateMats),par,x,y+s*.4,z,0,ry??rand(-.4,.4),0,s*1.3,s*.8,s);};
+// v15: Lula's base stacks red beer crates (engradados) instead of the same ammo boxes every base has
+const crateBeer=(()=>{const C=document.createElement('canvas');C.width=C.height=256;const g=C.getContext('2d');g.fillStyle='#b8231c';g.fillRect(0,0,256,256);
+ g.fillStyle='#8e1913';for(let i=0;i<4;i++)for(let k=0;k<3;k++){g.beginPath();if(g.roundRect)g.roundRect(18+i*58,30+k*70,44,46,10);else g.rect(18+i*58,30+k*70,44,46);g.fill();}
+ g.fillStyle='#5a2a10';for(let i=0;i<4;i++)for(let k=0;k<3;k++){g.beginPath();g.arc(40+i*58,53+k*70,15,0,7);g.fill();g.fillStyle='#e8c050';g.beginPath();g.arc(40+i*58,53+k*70,9,0,7);g.fill();g.fillStyle='#5a2a10';}
+ g.fillStyle='rgba(255,255,255,.18)';g.fillRect(0,0,256,10);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,246,256,10);g.fillStyle='#fff';g.font='900 26px Impact, Arial, sans-serif';g.textAlign='center';g.fillText('CERVEJA',128,24);
+ const t=new THREE.CanvasTexture(C);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=TexGen.aniso;return [new THREE.MeshStandardMaterial({map:t,roughness:.45,metalness:0})];})();
 [[7,-2],[-7,2],[2,7.5],[-2,-7.5],[8,8],[-8,-8]].forEach(([x,z])=>{crate(null,x,0,z,.8);crate(null,x+.2,.64,z+.1,.7);if(Math.random()<.5)crate(null,x+1.1,0,z,.75);});
 const barrelG=new THREE.CylinderGeometry(.34,.34,1,18);
 function barrel(x,z,fallen){const tint=pick([MAT.rust,PBR('steel',{color:0x5a6b3a,metalness:.4}),PBR('steel',{color:0x8a3a2a,metalness:.4})]);inst(barrelG,tint,null,x,fallen?.34:.5,z,fallen?Math.PI/2:0,rand(0,6),0);}
@@ -166,11 +172,14 @@ function makeBase(ti){const T=TEAMS[ti],g=new THREE.Group();g.position.set(T.pos
  const S=[],spot=(name,x,z,ch,pd,y)=>S.push({name,lx:x,lz:z,y:y||0,coverHeight:ch,peekDir:pd}),brk=tbox(.76,.38,.42,1.6),glass=M(0x14181c,{metalness:.6,roughness:.25});
  const sub=(x,z,ry,par)=>{const v=new THREE.Group();v.position.set(x,0,z);v.rotation.y=ry||0;(par||g).add(v);v.updateMatrixWorld(true);return v;};
  if(ti===0){// LULA: ruined brick trench + wrecked pickup, red barricade cloth
+  g.userData.crateMats=crateBeer;
   const hs=[2,3,1,3,2];for(let c=0;c<5;c++)for(let r=0;r<hs[c];r++)add(bx(bar,MAT.brick,-2.1+c*.78+(r%2?.18:0),.2+r*.39,0,.76,.38,.46,1.6)).rotation.z=rand(-.05,.05);
   {const cg=new THREE.PlaneGeometry(1.9,.9,10,5),p=cg.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,Math.sin((y/.9+.5)*Math.PI)*.12+hj(x,y,1)*.03);}cg.computeVertexNormals();
-   const cl=add(mesh(cg,M(0xb8261e,{roughness:.95,side:THREE.DoubleSide}),bar,-1.32,.58,.27));cl.scale.set(.75,.85,.6);cl.rotation.x=.06;cl.rotation.z=.04;}
+   const clT=(()=>{const C=document.createElement('canvas');C.width=256;C.height=128;const q=C.getContext('2d');q.fillStyle='#c22a20';q.fillRect(0,0,256,128);for(let i=0;i<256;i+=4){q.fillStyle='rgba(0,0,0,'+(.04+Math.random()*.05)+')';q.fillRect(i,0,2,128);}
+   q.fillStyle='#fff';q.save();q.translate(128,64);q.beginPath();for(let i=0;i<10;i++){const r=i%2?16:40,a=i*Math.PI/5-Math.PI/2;q.lineTo(Math.cos(a)*r,Math.sin(a)*r);}q.closePath();q.fill();q.restore();const t=new THREE.CanvasTexture(C);t.colorSpace=THREE.SRGBColorSpace;return t;})();
+  const cl=add(mesh(cg,new THREE.MeshStandardMaterial({map:clT,roughness:.95,side:THREE.DoubleSide}),bar,-1.32,.58,.27));/* v15: red cloth with a white star instead of a flat red block */cl.scale.set(.75,.85,.6);cl.rotation.x=.06;cl.rotation.z=.04;}
   for(const x of [-2.1,1.02])add(mesh(pillow,MAT.burlap,bar,x,.91,0)).rotation.y=rand(-.15,.15);
-  const pk=sub(3.0,1.25,-.45),paint=PBR('steel',{color:0x8c3328,metalness:.35});pk.rotation.z=.06;
+  const pk=sub(3.0,1.25,-.45),paint=M(0xc0432f,{roughness:.62,metalness:.05});/* v15: matte red so the pickup reads red instead of black */pk.rotation.z=.06;
   inst(tbox(1.8,.42,4.2,1),MAT.rust,pk,0,.6,0);inst(tbox(1.76,.78,1.5,1),paint,pk,0,1.2,.55,.04,0,0);inst(tbox(1.76,.34,1.2,1),paint,pk,0,.95,1.75,.2,0,.05);inst(tbox(1.55,.55,.05,1),glass,pk,0,1.32,1.33,-.45,0,0);
   for(const s of [-1,1])inst(tbox(.08,.45,2,1),paint,pk,s*.85,1.02,-1.05);inst(tbox(1.7,.08,2,1),MAT.rust,pk,0,.83,-1.05);for(const [x,z] of [[-.92,1.35],[.92,1.35],[-.92,-1.35]])inst(WHEEL,MAT.dark,pk,x,.4,z,0,0,Math.PI/2);
   inst(WHEEL,MAT.dark,g,4.4,.15,-1.0);const lw=sub(-3.3,1.6,.35),lh=[3,2,4,1];for(let c=0;c<4;c++)for(let r=0;r<lh[c];r++)inst(brk,MAT.brick,lw,(c-1.5)*.78+(r%2?.18:0),.19+r*.39,0,0,0,rand(-.04,.04));
