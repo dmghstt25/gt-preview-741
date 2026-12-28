@@ -53,16 +53,16 @@ function onRevive(c){const ti=c.ti,a0=bases[ti].g.rotation.y+.6;banner('💚 '+T
  cutActor('revive',ti,2.6,t=>{const p=cpos(ti),a=a0-t*.25;return {pos:p.clone().add(new V3(Math.sin(a)*3.4,.9+t*.35,Math.cos(a)*3.4)),look:p.clone().setY(p.y+.8+t*.12),fov:48,damp:5,minY:.8};});}
 function onElim(c){const ti=c.ti,a0=Cam.lockA+3;banner('💀 '+TEAMS[ti].name+' ELIMINADO!',ti,'dead');flash('#ff2a1a');Cam.shake=Math.max(Cam.shake,.8);
  cutActor('elimcut',ti,2.4,t=>{const p=bodyPos(ti),a=a0+t*.15,r=2.4+t*1.3;return {pos:p.clone().add(new V3(Math.sin(a)*r,1+t*1.1,Math.cos(a)*r)),look:p.clone().setY(p.y+.2),fov:46,damp:4,minY:.8};});}
-let bnT=0;function banner(s,ti,kind){const el=$('#banner');el.textContent=s;el.style.setProperty('--tc',ti!=null?TEAMS[ti].css:'#e8b030');el.className='';void el.offsetWidth;el.className='on '+(kind||'');bnT=2.8;}
+let bnT=0;function banner(s,ti,kind){const el=$('#banner');el.innerHTML=iconHTML(s);el.style.setProperty('--tc',ti!=null?TEAMS[ti].css:'#e8b030');el.className='';void el.offsetWidth;el.className='on '+(kind||'');bnT=2.8;}
 function updBanner(dt){if(bnT>0){bnT-=dt;if(bnT<=0)$('#banner').classList.add('out');}}
 function flash(col){const el=$('#flash');el.style.background=col;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');}
 let cdLast=-1;function updDown(){const dn=chars.filter(c=>c.downed&&c.downT>0&&c.downT<=10).sort((a,b)=>a.downT-b.downT)[0],el=$('#cd');
- if(dn){const n=Math.ceil(dn.downT);if(n!==cdLast){cdLast=n;el.querySelector('b').textContent=n;el.style.setProperty('--tc',TEAMS[dn.ti].css);el.querySelector('small').textContent='❤️ MANDA CURAR · '+TEAMS[dn.ti].name;el.classList.add('on');el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');Snd.cdTick(n);}Snd.musBoost(1,.6);}
+ if(dn){const n=Math.ceil(dn.downT);if(n!==cdLast){cdLast=n;el.querySelector('b').textContent=n;el.style.setProperty('--tc',TEAMS[dn.ti].css);el.querySelector('small').innerHTML=ICONS.heart+' MANDA CURAR · '+TEAMS[dn.ti].name;el.classList.add('on');el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');Snd.cdTick(n);}Snd.musBoost(1,.6);}
  else if(cdLast!==-1){cdLast=-1;el.classList.remove('on','pulse');}}
 // ---------- sky / weather ----------
 const PRE={dia:{top:0x1f6ad4,hor:0x7eb6ea,sun:0xfff0cc,si:3.3,sy:30,hs:0xe6f1ff,hg:0x6e5a3c,hi:1.05,fog:0x9ec4e6,fd:.0054,ex:1.06,lamp:0,night:0,cl:0xffffff,hz:0x6ea3d4},
  tarde:{top:0x4a5a9a,hor:0xffa868,sun:0xff9a52,si:2.4,sy:8,hs:0xffc9a0,hg:0x5a4038,hi:.9,fog:0xd8a080,fd:.012,ex:1.05,lamp:.45,night:.2,cl:0xffc0a0,hz:0x6a4a48},
- noite:{top:0x070d1e,hor:0x24304a,sun:0x9fb6ff,si:.55,sy:26,hs:0x4a5a80,hg:0x1a1820,hi:.6,fog:0x1e2840,fd:.014,ex:1.2,lamp:1,night:1,cl:0x3a4460,hz:0x10141e}};
+ noite:{top:0x070d1e,hor:0x2a3858,sun:0xa8bcff,si:.8,sy:26,hs:0x5e70a4,hg:0x2a2632,hi:.95,fog:0x223050,fd:.012,ex:1.32,lamp:1,night:1,cl:0x3a4460,hz:0x10141e}};
 const Sky={mode:P.get('time')||'auto',t:.05,period:360,rain:P.get('rain')==='1',rainAuto:P.get('rain')==null,rainL:0,nextR:rand(90,170),night:0};
 const CK=['top','hor','sun','hs','hg','fog','cl','hz'],NK=['si','sy','hi','fd','ex','lamp','night'],cs={},cn={};CK.forEach(k=>cs[k]=new THREE.Color());
 function presetAt(){if(Sky.mode!=='auto')return [[PRE[Sky.mode],1]];const t=Sky.t%1,K=[[0,'dia'],[.42,'dia'],[.52,'tarde'],[.6,'noite'],[.88,'noite'],[.95,'tarde'],[1,'dia']];
@@ -97,12 +97,13 @@ function checkRound(dt){if(Round.end){Round.t-=dt;if(Round.t<=0)newRound();retur
  for(let i=0;i<40;i++)sprite({pos:charW(w.ti,2.5),tex:pick([FX.star,FX.heart,FX.soft]),color:pick([0xd63a32,0x2e5fd0,0x1f9a4b,0xf2c14e,0xffffff]),size:.35,life:2,vel:new V3(rand(-4,4),rand(5,9),rand(-4,4)),g:8,grow:1});}
 // ---------- HUD ----------
 const tq=[];let tT=0;function ticker(s,ti){tq.push([s,ti]);if(tq.length>4)tq.shift();}
-function updTicker(dt){tT-=dt;if(tT>0||!tq.length)return;const [s,ti]=tq.shift(),el=$('#tkText');el.textContent=s;el.style.setProperty('--tc',ti!=null?TEAMS[ti].css:'#e8b030');el.classList.remove('in');void el.offsetWidth;el.classList.add('in');tT=2.6;}
+function updTicker(dt){tT-=dt;if(tT>0||!tq.length)return;const [s,ti]=tq.shift(),el=$('#tkText');el.innerHTML=iconHTML(s);el.style.setProperty('--tc',ti!=null?TEAMS[ti].css:'#e8b030');el.classList.remove('in','scr');el.style.removeProperty('--ov');void el.offsetWidth;el.classList.add('in');tT=2.6;
+ const ov=el.scrollWidth-el.parentNode.clientWidth;if(ov>2){el.style.setProperty('--ov',-(ov+12)+'px');el.style.setProperty('--sd',Math.max(1.6,ov/120)+'s');el.classList.add('scr');tT=Math.min(5.5,2.8+ov/120);}}
 const hudEls=TEAMS.map((t,i)=>{const d=document.createElement('div');d.className='card rv';d.style.setProperty('--tc',t.css);
  d.innerHTML='<div class="cTop"><img src="heads/'+t.key+'.png" alt=""><b>'+t.name+'</b><span class="w"></span></div><span class="dn"></span><div class="hp"><i></i></div><div class="bb"><i></i></div>';$('#teams').appendChild(d);
  return {d,hp:d.querySelector('.hp i'),b:d.querySelector('.bb i'),w:d.querySelector('.w'),dn:d.querySelector('.dn')};});
-function updHud(){chars.forEach((c,i)=>{const h=hudEls[i];h.hp.style.width=(c.hp/c.max*100)+'%';h.b.style.width=(c.bhp/c.bmax*100)+'%';h.w.textContent=Round.wins[i]?'★'+Round.wins[i]:'';h.d.classList.toggle('dead',!!c.elim);h.d.classList.toggle('down',!!c.downed);h.dn.textContent=c.downed?'💀 '+Math.ceil(c.downT)+'s':'';h.d.classList.toggle('low',!c.dead&&c.hp<c.max*.3);});
- $('#downs').innerHTML=chars.filter(c=>c.downed).map(c=>'<div class="dp" style="--tc:'+TEAMS[c.ti].css+'"><b>⚠️ '+TEAMS[c.ti].name+' CAÍDO</b><i>'+Math.ceil(c.downT)+'s</i><span>MANDA ❤️ CURAR!</span></div>').join('');}
+function updHud(){chars.forEach((c,i)=>{const h=hudEls[i];h.hp.style.width=(c.hp/c.max*100)+'%';h.b.style.width=(c.bhp/c.bmax*100)+'%';h.w.textContent=Round.wins[i]?'★'+Round.wins[i]:'';h.d.classList.toggle('dead',!!c.elim);h.d.classList.toggle('down',!!c.downed);h.dn.innerHTML=c.downed?ICONS.skull+Math.ceil(c.downT)+'s':'';h.d.classList.toggle('low',!c.dead&&c.hp<c.max*.3);});
+ $('#downs').innerHTML=chars.filter(c=>c.downed).map(c=>'<div class="dp" style="--tc:'+TEAMS[c.ti].css+'"><b>'+ICONS.warn+TEAMS[c.ti].name+' CAÍDO</b><i>'+Math.ceil(c.downT)+'s</i><span>MANDA '+ICONS.heart+' CURAR!</span></div>').join('');}
 // ---------- live hook (Phase 2 TikTok bridge) ----------
 const ALIAS={curar:'heal',rose:'heal',rosa:'heal',granada:'grenade',bomba:'grenade',bomb:'grenade',avanco:'push','avanço':'push',advance:'push',aereo:'drone','aéreo':'drone',air:'drone',cachorros:'dogs',dog:'dogs',pet:'dogs',mascote:'dogs',torcedor:'join',torcida:'join',fan:'join',chuva:'rain',armada:'armada',torcida_armada:'armada',torcidaarmada:'armada','torcida armada':'armada',especial:'armada',special:'armada'};
 window.triggerLiveEvent=function(type,team,payload){payload=payload||{};type=String(type).toLowerCase();type=ALIAS[type]||type;
@@ -121,10 +122,11 @@ window.triggerLiveEvent=function(type,team,payload){payload=payload||{};type=Str
 let autoT=rand(20,30);function updAuto(dt){autoT-=dt;if(autoT>0||Round.end)return;autoT=rand(22,34);const al=chars.filter(c=>!c.dead&&!c.ctl);if(!al.length)return;push(pick(al).ti,{mini:true});}
 // ---------- control dock ----------
 let selTeam=0;const tabs=TEAMS.map((t,i)=>{const b=document.createElement('button');b.className='tab';b.style.setProperty('--tc',t.css);b.innerHTML='<i></i>'+t.name;b.onclick=()=>{selTeam=i;tabs.forEach(x=>x.classList.toggle('on',x===b));};$('#tabs').appendChild(b);return b;});tabs[0].classList.add('on');
-[['❤️','CURAR','heal'],['💣','BOMBA','grenade'],['🏃','AVANÇO','push'],['✈️','AÉREO','drone'],['🐾','MASCOTE','dogs'],['🙋','+TORCIDA','join']].forEach(([ic,l,v])=>{const b=document.createElement('button');b.className='act';b.dataset.act=v;b.innerHTML='<span>'+ic+'</span><b>'+l+'</b>';b.onclick=()=>window.triggerLiveEvent(v,selTeam,{user:'@teste'});$('#acts').appendChild(b);});
-{const b=document.createElement('button');b.id='spec';b.className='spec';b.innerHTML='<span>🔫</span><b>TORCIDA ARMADA</b><small>★ ESPECIAL</small>';b.onclick=()=>window.triggerLiveEvent('armada',selTeam,{user:'@teste'});$('#dock').appendChild(b);}
+[['heart','CURAR','heal'],['bomb','BOMBA','grenade'],['run','AVANÇO','push'],['plane','AÉREO','drone'],['paw','MASCOTE','dogs'],['fan','+TORCIDA','join']].forEach(([ic,l,v])=>{const b=document.createElement('button');b.className='act';b.dataset.act=v;b.innerHTML='<span>'+ICONS[ic]+'</span><b>'+l+'</b>';b.onclick=()=>window.triggerLiveEvent(v,selTeam,{user:'@teste'});$('#acts').appendChild(b);});
+{const b=document.createElement('button');b.id='spec';b.className='spec';b.innerHTML='<span>'+ICONS.gun+'</span><b>TORCIDA ARMADA</b><small>★ ESPECIAL</small>';b.onclick=()=>window.triggerLiveEvent('armada',selTeam,{user:'@teste'});$('#dock').appendChild(b);}
 const TIMES=['auto','dia','tarde','noite'],TL={auto:'AUTO',dia:'DIA',tarde:'TARDE',noite:'NOITE'};
-function updToggles(){$('#tSnd').classList.toggle('off',!Snd.on);$('#tSnd small').textContent=Snd.on?'SOM':'MUDO';$('#tRain small').textContent=Sky.rainAuto?'AUTO':Sky.rain?'CHUVA':'SECO';$('#tTime small').textContent=TL[Sky.mode];$('#tCam small').textContent=Cam.mode==='auto'?'AUTO':'GERAL';{const mm=Snd.music.mode||0,T=(Snd.musicTracks||[])[mm];$('#tMus').classList.toggle('off',!mm);$('#tMus').firstChild.nodeValue=T?T.icon:'🎵';$('#tMus small').textContent=T?T.label:'MÚSICA';}}
+function updToggles(){$('#tSnd').classList.toggle('off',!Snd.on);$('#tSnd small').textContent=Snd.on?'SOM':'MUDO';$('#tRain small').textContent=Sky.rainAuto?'AUTO':Sky.rain?'CHUVA':'SECO';$('#tTime small').textContent=TL[Sky.mode];$('#tCam small').textContent=Cam.mode==='auto'?'AUTO':'GERAL';{const mm=Snd.music.mode||0,T=(Snd.musicTracks||[])[mm];$('#tMus').classList.toggle('off',!mm);$('#tMus').querySelector('.mi').innerHTML=ICONS[T&&T.ic||'note'];$('#tMus small').textContent=T?T.label:'MÚSICA';}
+ $('#tSnd .mi').innerHTML=Snd.on?ICONS.spk:ICONS.spkOff;}
 $('#tSnd').onclick=()=>{Snd.unlock();Snd.setOn(!Snd.on);updToggles();};
 $('#tRain').onclick=()=>{if(Sky.rainAuto){Sky.rainAuto=false;Sky.rain=true;}else if(Sky.rain)Sky.rain=false;else Sky.rainAuto=true;updToggles();};
 $('#tTime').onclick=()=>{Sky.mode=TIMES[(TIMES.indexOf(Sky.mode)+1)%4];updToggles();};

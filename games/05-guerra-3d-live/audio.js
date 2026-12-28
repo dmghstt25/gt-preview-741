@@ -98,7 +98,7 @@ S.crowdShot=function(pos){if(!this.live()||!this.gap('crowd',38))return;try{GUN[
 // ---------- music: 3 real recorded war tracks (MP3) instead of the procedural synth score ----------
 // #tMus cycles OFF -> 1 EPICO (orchestral) -> 2 PESADAO (metal) -> 3 TATICO (dark death-march) -> OFF.
 // Each track = HTMLAudioElement -> MediaElementSource -> own gain (crossfade) -> music bus (LPF + gentle comp) -> master (mute-aware) -> limiter.
-const MTR=[null,{src:'sfx/music/war-epic.mp3',icon:'🎵',label:'1·ÉPICO'},{src:'sfx/music/war-heavy.mp3',icon:'🎸',label:'2·PESADO'},{src:'sfx/music/war-dark.mp3',icon:'🥁',label:'3·TÁTICO'}];
+const MTR=[null,{src:'sfx/music/war-epic.mp3',ic:'note',label:'1·ÉPICO'},{src:'sfx/music/war-heavy.mp3',ic:'bolt',label:'2·PESADO'},{src:'sfx/music/war-dark.mp3',ic:'drum',label:'3·TÁTICO'}];
 const mSaved=parseInt(P.get('music')||'0',10),MU={mode:mSaved>=1&&mSaved<=3?mSaved:0,on:false,started:false,boost:0,boostT:0,pl:[null,null,null,null],gain:[null,null,null,null],last:performance.now(),base:.5};
 MU.on=MU.mode>0;S.music=MU;S.musicTracks=MTR;
 S.musBus=function(){if(this.mus)return this.mus;const c=this.ctx,g=c.createGain(),lp=c.createBiquadFilter(),comp=c.createDynamicsCompressor();g.gain.value=0;lp.type='lowpass';lp.frequency.value=12000;
@@ -135,7 +135,7 @@ const VO={lula:['lula-picanha-e-cerveja.mp3','lula-se-ta-caro-nao-compra.mp3','l
  toguro:['toguro-em-pleno-2022.mp3','toguro-sabor-energetico.mp3','toguro-shape-fala-por-si.mp3','toguro-descarto.mp3'],
  virginia:['virginia-me-mimei.mp3','virginia-hipismo.mp3','virginia-stories.mp3']},VK=TEAMS.map(t=>t.key);
 const VR={raw:{},buf:{},last:{},cur:null,endT:0,ready:0,plays:0,pf:0,dec:null};S.voiceFiles=VO;S.voiceInfo=VR;
-const vurl=(k,f)=>'sfx/voices/'+k+'/'+f+'?v=14';
+const vurl=(k,f)=>'sfx/voices/'+k+'/'+f+'?v=15';
 S.voicePrefetch=function(){if(VR.pf)return;VR.pf=1;for(const k of VK)for(const f of VO[k]){const u=vurl(k,f);VR.raw[u]=fetch(u).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);}};
 S.voiceDecode=function(){const c=this.ctx;if(!c)return null;if(VR.dec)return VR.dec;this.voicePrefetch();
  VR.dec=Promise.all(Object.keys(VR.raw).map(u=>VR.raw[u].then(ab=>ab?new Promise((res,rej)=>{const q=c.decodeAudioData(ab,res,rej);if(q&&q.catch)q.catch(rej);}):null).then(b=>{if(b){VR.buf[u]=b;VR.ready++;}}).catch(()=>{})));return VR.dec;};

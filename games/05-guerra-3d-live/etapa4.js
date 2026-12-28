@@ -180,7 +180,7 @@ function missile(from,to,ti,e,dmg){const m=new THREE.Group();add(m,new THREE.Cyl
  m.position.copy(from);scene.add(m);Snd.missile&&Snd.missile(from);let t=0;const d=Math.max(.45,from.distanceTo(to)/22);
  actors.push({type:'fx',ti,upd(dt){t+=dt;const k=Math.min(1,t/d),p=from.clone().lerp(to,k);p.y+=Math.sin(k*Math.PI)*.6;m.lookAt(p);m.position.copy(p);
   sprite({pos:p.clone(),tex:FX.smoke,color:0xdddddd,size:rand(.35,.55),life:.8,grow:2.4,op:.6});sprite({pos:p.clone(),tex:FX.flash,color:0xffa040,size:.4,life:.05,add:true});
-  if(k>=1){scene.remove(m);explosion(to,ti,false);damage(e,dmg[0],dmg[1]);return false;}return true;}});}
+  if(k>=1){scene.remove(m);freeObj(m);explosion(to,ti,false);damage(e,dmg[0],dmg[1]);return false;}return true;}});}
 function air2(ti,o){const c=chars[ti];if(c.dead)return null;const e=enemyOf(ti,o);if(e==null)return null;const U=makeAir(ti),g=U.g,J=!!U.jet;scene.add(g);
  const start=baseW(ti,0,1.5,-4),tc=()=>chars[e].root.getWorldPosition(new V3());let t=0,ph=0,fireT=0,mT=.6,ang=0,tt=0,shots=0;const prev=start.clone();g.position.copy(start);cheer(ti,1.3);E4.air[ti]=(E4.air[ti]||0)+1;
  if(J)Snd.jet(start);else Snd.droneBeep(start);
@@ -193,7 +193,7 @@ function air2(ti,o){const c=chars[ti];if(c.dead)return null;const e=enemyOf(ti,o
     else{if(Math.random()<dt*1.2)Snd.droneBeep(g.position);if(mT<=0&&shots<4){mT=1.05;shots++;const to=chars[e].bhp>0?barrierW(e):charW(e);missile(from,to,ti,e,[6,16]);}
      const lz=(t%1.05)<.45;U.beam.visible=lz;if(lz){const to=charW(e);U.beam.position.copy(from).lerp(to,.5);U.beam.scale.set(1,from.distanceTo(to),1);U.beam.lookAt(to);U.beam.rotateX(Math.PI/2);if(Math.random()<dt*6){spark(to);damage(e,.8,1.5);}Snd.laser(from);}}
     if(t>(J?4.6:4.4)){ph=3;t=0;if(U.beam)U.beam.visible=false;if(J)Snd.jet(g.position);}}
-   else{g.position.add(new V3(0,dt*(J?8:5),0)).addScaledVector(fwd(e).negate(),dt*(J?22:10));if(t>(J?1.4:1.8)){scene.remove(g);if(U.beam)scene.remove(U.beam);return false;}}
+   else{g.position.add(new V3(0,dt*(J?8:5),0)).addScaledVector(fwd(e).negate(),dt*(J?22:10));if(t>(J?1.4:1.8)){scene.remove(g);freeObj(g);if(U.beam){scene.remove(U.beam);freeObj(U.beam);}return false;}}
    const v=g.position.clone().sub(prev);if(v.lengthSq()>1e-6){const look=g.position.clone().add(v.setY(v.y*.3));g.lookAt(look);if(J&&ph===2)g.rotateZ(-.55);if(!J)g.rotateX(.18);}
    if(J){U.trails.forEach(ab=>{ab.scale.setScalar(.8+Math.random()*.5);});if(Math.random()<.9)for(const s of [-1,1])sprite({pos:g.localToWorld(new V3(s*2.05,0,-1.1)),tex:FX.soft,color:0xffffff,size:.35,life:1.2,grow:2.2,op:.55});}
    else{U.rotors.forEach((r,i)=>r.rotation.y+=dt*(i%2?45:-45));const on=(tt*3)%1<.5;U.leds.forEach((l,i)=>l.visible=i%2?on:!on);Snd.play('drone');}

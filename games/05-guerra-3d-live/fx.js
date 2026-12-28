@@ -241,7 +241,7 @@
   beamB.position.set(18, 20, -10);
   mark('luz volumetrica');
 
-  const reflRT = new THREE.WebGLRenderTarget(512, 512, { type: THREE.HalfFloatType });
+  const reflRT = new THREE.WebGLRenderTarget(384, 384, { type: THREE.HalfFloatType });
   const reflCam = new THREE.PerspectiveCamera();
   const puddleFxMat = new THREE.ShaderMaterial({
     uniforms: {
@@ -301,13 +301,29 @@
     if (sceneRT && sceneRT.width === s.x && sceneRT.height === s.y) return;
     if (sceneRT) sceneRT.dispose();
     if (screenTex) screenTex.dispose();
-    sceneRT = new THREE.WebGLRenderTarget(s.x, s.y, { depthBuffer: true });
-    sceneRT.depthTexture = new THREE.DepthTexture(s.x, s.y);
+    // v15: depth only, at half resolution (it only feeds the light shafts and motion blur)
+    const hx = Math.max(1, s.x >> 1), hy = Math.max(1, s.y >> 1);
+    sceneRT = new THREE.WebGLRenderTarget(hx, hy, { depthBuffer: true });
+    sceneRT.depthTexture = new THREE.DepthTexture(hx, hy);
     screenTex = new THREE.FramebufferTexture(s.x, s.y);
     screenTex.minFilter = THREE.LinearFilter;
     screenTex.magFilter = THREE.LinearFilter;
   }
 
+  // v15 bloom: bright-pass at 1/4 resolution + separable blur; only highlights (sun, muzzle flashes, explosions, floodlights) glow
+  let bA = null, bB = null;
+  function ensureBloom() {
+    const s = renderer.getDrawingBufferSize(new THREE.Vector2()), w = Math.max(1, s.x >> 2), h = Math.max(1, s.y >> 2);
+    if (bA && bA.width === w && bA.height === h) return;
+    if (bA) { bA.dispose(); bB.dispose(); }
+    bA = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType }); bB = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType });
+  }
+  const brightMat = new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: null }, uTexel: { value: new THREE.Vector2() }, uThr: { value: 0.72 } }, depthTest: false, depthWrite: false, toneMapped: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: 'uniform sampler2D tDiffuse; uniform vec2 uTexel; uniform float uThr; varying vec2 vUv; void main(){ vec3 c = vec3(0.0); for(int x=-1;x<=1;x+=2) for(int y=-1;y<=1;y+=2) c += texture2D(tDiffuse, vUv + vec2(float(x), float(y)) * uTexel).rgb; c *= .25; float l = max(c.r, max(c.g, c.b)); c *= smoothstep(uThr, 1.0, l); gl_FragColor = vec4(c, 1.0); }' });
+  const blurMat = new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: null }, uDir: { value: new THREE.Vector2() } }, depthTest: false, depthWrite: false, toneMapped: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: 'uniform sampler2D tDiffuse; uniform vec2 uDir; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * .227; c += (texture2D(tDiffuse, vUv + uDir * 1.385).rgb + texture2D(tDiffuse, vUv - uDir * 1.385).rgb) * .316; c += (texture2D(tDiffuse, vUv + uDir * 3.23).rgb + texture2D(tDiffuse, vUv - uDir * 3.23).rgb) * .07; gl_FragColor = vec4(c, 1.0); }' });
   const postMat = new THREE.ShaderMaterial({
     uniforms: {
       tDiffuse: { value: null },
@@ -319,7 +335,11 @@
       uTime: { value: 0 },
       uNight: { value: 0 },
       uBlur: { value: 0 },
-      uNeutral: { value: 0 }
+      uNeutral: { value: 0 },
+      uTexel: { value: new THREE.Vector2(1 / 1080, 1 / 1920) },
+      uSharp: { value: 0.42 },
+      tBloom: { value: null },
+      uBloom: { value: 0.55 }
     },
     depthTest: false, depthWrite: false, toneMapped: false,
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
@@ -334,6 +354,10 @@
       'uniform float uNight;',
       'uniform float uBlur;',
       'uniform float uNeutral;',
+      'uniform vec2 uTexel;',
+      'uniform float uSharp;',
+      'uniform sampler2D tBloom;',
+      'uniform float uBloom;',
       'varying vec2 vUv;',
       'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
       'vec3 worldFromDepth(vec2 uv, float depth){',
@@ -347,6 +371,9 @@
       // tDiffuse holds the display-referred (already tone mapped + sRGB) original frame
       '  vec3 col = texture2D(tDiffuse, uv).rgb;',
       '  if (uNeutral > 0.5) { gl_FragColor = vec4(col, 1.0); return; }',
+      // v15 nitidez: light unsharp mask on the final frame, so textures, faces and HUD-adjacent edges stay crisp (counters the soft look)
+      '  vec3 nb = texture2D(tDiffuse, uv + vec2(uTexel.x, 0.0)).rgb + texture2D(tDiffuse, uv - vec2(uTexel.x, 0.0)).rgb + texture2D(tDiffuse, uv + vec2(0.0, uTexel.y)).rgb + texture2D(tDiffuse, uv - vec2(0.0, uTexel.y)).rgb;',
+      '  col = clamp(col + (col - nb * 0.25) * uSharp, 0.0, 1.0);',
       // desfoque de movimento: camera reprojection, only while the camera really moves, small cap
       '  if (depth < 0.9999 && uBlur > 0.0005) {',
       '    vec3 wp = worldFromDepth(uv, depth);',
@@ -355,13 +382,13 @@
       '    vec2 vel = (uv - prevUv) * uBlur;',
       '    float vlen = length(vel);',
       '    if (vlen > 0.006) {',
-      '      vel *= min(1.0, 0.004 / vlen);',
+      '      vel *= min(1.0, 0.0025 / vlen);',
       '      vec3 acc = col;',
       '      for (int i = 1; i <= 5; i++) {',
       '        float t = float(i) / 5.0;',
       '        acc += texture2D(tDiffuse, uv - vel * t).rgb;',
       '      }',
-      '      col = mix(col, acc / 6.0, 0.45);',
+      '      col = mix(col, acc / 6.0, 0.3);',
       '    }',
       '  }',
       // luz volumetrica (screen-space shafts): only sky pixels brighter than the haze contribute
@@ -385,9 +412,11 @@
       '  float scatter = exp(-sunDist * 3.2) * 0.07 * uSunVis;',
       '  col += vec3(1.0, 0.78, 0.50) * scatter;',
       // correcao de cor: sunny warm grade, more contrast and saturation, blue sky kept blue
+      '  col += texture2D(tBloom, uv).rgb * uBloom;',
       '  col = (col - 0.5) * 1.09 + 0.5;',
       '  float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));',
-      '  col = mix(vec3(luma), col, 1.16);',
+      '  col = mix(vec3(luma), col, 1.22);',
+      '  col = mix(col, col * col * (3.0 - 2.0 * col), 0.18);',
       '  col *= mix(vec3(1.035, 1.005, 0.955), vec3(0.88, 0.93, 1.08), uNight);',
       '  col = clamp(col, 0.0, 1.0);',
       '  vec2 vc = uv - 0.5;',
@@ -400,6 +429,7 @@
     ].join('\n')
   });
 
+  const depthOnlyMat = new THREE.MeshDepthMaterial();
   const prevVP = new THREE.Matrix4();
   const currVP = new THREE.Matrix4();
   let lastT = performance.now();
@@ -440,15 +470,21 @@
       const night = (typeof Sky !== 'undefined' && Sky.night) ? Sky.night : 0;
       beamA.material.uniforms.uOpacity.value = 0.018 + night * 0.16;
       beamB.material.uniforms.uOpacity.value = 0.015 + night * 0.16;
-      if (frameN % 2 === 0) updateReflection();
+      // v15 perf: the shadow map is rendered once per frame (it used to be redrawn for every one of the 3 scene passes)
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = true;
+      if (frameN % 3 === 0) updateReflection();
       puddleFxMat.uniforms.uTime.value = now * 0.001;
       puddleFxMat.uniforms.uNight.value = night;
 
       ensureTargets();
-      // depth only
+      // depth only (cheap override material, no shading)
       renderer.setRenderTarget(sceneRT);
       renderer.clear();
+      const ovr = scene.overrideMaterial;
+      scene.overrideMaterial = depthOnlyMat;
       origRender(scene, camera);
+      scene.overrideMaterial = ovr;
       // original color pipeline, straight to the screen
       renderer.setRenderTarget(null);
       origRender(scene, camera);
@@ -458,6 +494,14 @@
       currVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       const inv = currVP.clone().invert();
       const sp = sunScreen();
+      ensureBloom();
+      quad.material = brightMat; brightMat.uniforms.tDiffuse.value = screenTex; brightMat.uniforms.uTexel.value.set(1.5 / screenTex.image.width, 1.5 / screenTex.image.height);
+      brightMat.uniforms.uThr.value = 0.86 - night * 0.22;
+      renderer.setRenderTarget(bA); renderer.render(quadScene, quadCam);
+      quad.material = blurMat; blurMat.uniforms.tDiffuse.value = bA.texture; blurMat.uniforms.uDir.value.set(1.4 / bA.width, 0); renderer.setRenderTarget(bB); renderer.render(quadScene, quadCam);
+      blurMat.uniforms.tDiffuse.value = bB.texture; blurMat.uniforms.uDir.value.set(0, 1.4 / bA.height); renderer.setRenderTarget(bA); renderer.render(quadScene, quadCam);
+      postMat.uniforms.tBloom.value = bA.texture;
+      postMat.uniforms.uBloom.value = 0.45 + night * 0.35;
       postMat.uniforms.tDiffuse.value = screenTex;
       postMat.uniforms.tDepth.value = sceneRT.depthTexture;
       postMat.uniforms.uInvVP.value.copy(inv);
@@ -465,6 +509,7 @@
       postMat.uniforms.uSun.value.set(sp.x, sp.y);
       postMat.uniforms.uSunVis.value = sp.vis * (1 - night * 0.65);
       postMat.uniforms.uTime.value = now * 0.001;
+      postMat.uniforms.uTexel.value.set(1 / screenTex.image.width, 1 / screenTex.image.height);
       postMat.uniforms.uNight.value = night;
       postMat.uniforms.uBlur.value = frameN > 2 ? 0.6 : 0;
       postMat.uniforms.uNeutral.value = params.get('neutral') === '1' ? 1 : 0;
