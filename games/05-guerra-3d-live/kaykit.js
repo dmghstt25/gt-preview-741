@@ -37,7 +37,7 @@ const QDEF={
  trump:{f:'m_suit',w:[1.4,1.34],col:{Suit:0x1d2c6e,Tie:0xd21f2e,White:0xffffff,Black:0x0d0e12,Grey:0x262a33,DarkBrown:0x1a1410,Skin:0xf1b48a}},
  putin:{f:'m_swat',w:[1.3,1.26],col:{Swat:0x3a434c,Swat_Black:0x1b1f23,Black:0x16181a,Grey:0x2e353c,DarkBrown:0x2a2018,Skin:0xe6bfa0}}};
 const QH=1.5,QT={};window.QDEF=QDEF;
-function qTpl(f){if(QT[f])return QT[f];return QT[f]=loadGLB('models/q/'+f+'.glb?v=1').then(g=>{const sc=g.scene;sc.traverse(o=>{if(/_Head$|^Pistol$/.test(o.name))o.visible=false;});sc.updateMatrixWorld(true);
+function qTpl(f){if(QT[f])return QT[f];return QT[f]=loadGLB('models/q/'+f+'.glb?v=2').then(g=>{const sc=g.scene;sc.traverse(o=>{if(/_Head$|^Pistol$/.test(o.name))o.visible=false;});sc.updateMatrixWorld(true);
   const ks=kkCalib(sc,QN,{ul:1,ll:-1,ch:1});const box=new THREE.Box3(),_b=new THREE.Box3();sc.traverse(o=>{if(o.isSkinnedMesh&&o.visible&&(!o.parent||o.parent.visible)){o.computeBoundingBox();box.union(_b.copy(o.boundingBox).applyMatrix4(o.matrixWorld));}});
   const hd=sc.getObjectByName('Head').getWorldPosition(new V3()),H=hd.y-box.min.y,s=QH/H;return {q:1,scene:sc,anims:g.animations,s,y0:-box.min.y*s,ks,f};});}
 function qAttach(c,tpl){const D=QDEF[TEAMS[c.ti].key]||{},model=skClone(tpl.scene);model.scale.setScalar(tpl.s);model.position.y=tpl.y0;

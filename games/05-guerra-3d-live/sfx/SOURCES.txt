@@ -41,3 +41,10 @@ Music (original compositions for this game, CC0, safe for TikTok Live: no copyri
   phonk-drift.mp3  "Drift no Front"      142 BPM, Drift Phonk
   Rendered from CC0 drum samples: Stargate sample pack (Fugue State Audio kits, Freesound CC0 snare #501249 by veiler), plopsnd cowbell (Unlicense),
   sfx-kit 808 bass (Wyzowl, CC0). Button order: OFF -> 1 ÉPICO -> 2 PESADO -> 3 TÁTICO -> 4 AURA -> 5 PHONK -> 6 MP3 (the owner's own file via "+ MP3", never uploaded anywhere).
+
+== v16: bonecos low-poly dos líderes (models/q/) ==
+Corpos dos líderes: "Ultimate Modular Men" e "Ultimate Modular Women" de Quaternius (https://quaternius.com/packs/ultimatemodularcharacters.html),
+licença CC0 1.0 (models/q/LICENSE-Quaternius.txt). Arquivos tirados da cópia CC0 publicada em github.com/LuanDucate/Ducz.CharacterCreator
+(public/models, commit fcd215b5), recoloridos por time no código e otimizados (animações não usadas removidas, malha quantizada).
+  m_casual2.glb (Lula) · m_suit.glb (Xandão, Trump) · m_adventurer.glb (Bolsonaro) · m_beach.glb (Toguro) · f_casual.glb (Virgínia) · m_swat.glb (Putin)
+A cabeça original dos modelos fica escondida; a cabeça de cada líder continua sendo a foto.
