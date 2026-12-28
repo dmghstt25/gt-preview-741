@@ -140,7 +140,9 @@ function boteco(){const B=bases[TEAMS.findIndex(t=>t.key==='lula')];if(!B)return
 try{boteco();}catch(e){console.warn('boteco',e);}
 
 // per-frame hook (runs after the game update, before render)
-const _uw=updWorld;updWorld=function(dt){_uw(dt);try{const tm=__G.time;updBlobs();updDressing(dt,tm);updBodies(tm);for(const b of bases)if(b.bunting)b.bunting.userData.f.forEach((f,i)=>f.rotation.x=Math.sin(tm*3+i*.7)*.25);}catch(e){console.warn(e);}};
+// v15 render overhaul hooks (visual.js): sky presets, macro material variation on everything built so far, per-frame sky/flood update
+try{if(window.__VX){__VX.lightTune();__VX.upgradeAll();}}catch(e){console.warn('vx',e);}
+const _uw=updWorld;updWorld=function(dt){_uw(dt);try{const tm=__G.time;if(window.__VX)__VX.tick(dt,tm,Sky.night||0);updBlobs();updDressing(dt,tm);updBodies(tm);for(const b of bases)if(b.bunting)b.bunting.userData.f.forEach((f,i)=>f.rotation.x=Math.sin(tm*3+i*.7)*.25);}catch(e){console.warn(e);}};
 // head sprite size compensation for the sticker border (runs after etapa4's hat follow, so hats keep their place)
 const _rg=rig;rig=function(c,dt,time){const r=_rg(c,dt,time),u=c.head.userData,k=u.pad;if(k){if(c.kk)c.head.scale.multiplyScalar(k);else if(!u.padOnce){u.padOnce=1;c.head.scale.multiplyScalar(k);}}return r;};
 window.__E6.ready=true;

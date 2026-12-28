@@ -27,8 +27,12 @@ new ResizeObserver(resize).observe(stage);resize();
 const mc={};function M(c,o){const k=c+'|'+JSON.stringify(o||{});return mc[k]||(mc[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8,metalness:0},o)));}
 const PBRc={};function PBR(name,o){const k=name+JSON.stringify(o||{});if(PBRc[k])return PBRc[k];const s=TexGen[name]();return PBRc[k]=new THREE.MeshStandardMaterial(Object.assign({map:s.map,bumpMap:s.bumpMap,roughnessMap:s.roughnessMap,bumpScale:2,roughness:1,metalness:0},o));}
 const GEO={box:new THREE.BoxGeometry(1,1,1),sph:new THREE.SphereGeometry(1,20,14),cyl:new THREE.CylinderGeometry(1,1,1,16),cone:new THREE.ConeGeometry(1,1,12)};
-const tbc={};function tbox(w,h,d,den){den=den||1;const k=[w,h,d,den].join();if(tbc[k])return tbc[k];const g=new THREE.BoxGeometry(w,h,d),uv=g.attributes.uv,D=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
- for(let f=0;f<6;f++)for(let i=0;i<4;i++){const j=f*4+i;uv.setXY(j,uv.getX(j)*D[f][0]*den,uv.getY(j)*D[f][1]*den);}return tbc[k]=g;}
+// v15: every textured box gets a soft chamfer (light catches the edges, nothing reads as a raw cube); UVs stay in world units x density
+const tbc={};function tbox(w,h,d,den){den=den||1;const k=[w,h,d,den].join();if(tbc[k])return tbc[k];const r=Math.min(.045,Math.min(w,h,d)*.2);
+ if(r<.006){const g=new THREE.BoxGeometry(w,h,d),uv=g.attributes.uv,D=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let f=0;f<6;f++)for(let i=0;i<4;i++){const j=f*4+i;uv.setXY(j,uv.getX(j)*D[f][0]*den,uv.getY(j)*D[f][1]*den);}return tbc[k]=g;}
+ const s=new THREE.Shape(),x=w/2-r,y=h/2-r;s.moveTo(-x,-y);s.lineTo(x,-y);s.lineTo(x,y);s.lineTo(-x,y);s.lineTo(-x,-y);
+ const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.001,d-2*r),bevelEnabled:true,bevelSize:r,bevelThickness:r,bevelSegments:2,curveSegments:1});g.translate(0,0,-(d-2*r)/2);
+ const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*den,uv.getY(i)*den);g.computeVertexNormals();return tbc[k]=g;}
 function smoothSeams(g){g.computeVertexNormals();const p=g.attributes.position,n=g.attributes.normal,mp=new Map(),v=new V3();
  for(let i=0;i<p.count;i++){const k=Math.round(p.getX(i)*1e3)+','+Math.round(p.getY(i)*1e3)+','+Math.round(p.getZ(i)*1e3);(mp.get(k)||mp.set(k,[]).get(k)).push(i);}
  for(const a of mp.values()){if(a.length<2)continue;v.set(0,0,0);for(const i of a)v.x+=n.getX(i),v.y+=n.getY(i),v.z+=n.getZ(i);v.normalize();for(const i of a)n.setXYZ(i,v.x,v.y,v.z);}return g;}
@@ -93,11 +97,21 @@ const crateMats=[['MUNIÇÃO','#e8d9a0'],['AMMO','#f2c14e'],['7.62','#d8e8a0']].
 function crate(par,x,y,z,s,ry){inst(new THREE.BoxGeometry(1,1,1),pick(crateMats),par,x,y+s/2,z,0,ry??rand(-.4,.4),0,s*1.3,s*.8,s);}
 const crateG=new THREE.BoxGeometry(1,1,1);crate=function(par,x,y,z,s,ry){inst(crateG,pick((par&&par.userData.crateMats)||crateMats),par,x,y+s*.4,z,0,ry??rand(-.4,.4),0,s*1.3,s*.8,s);};
 // v15: Lula's base stacks red beer crates (engradados) instead of the same ammo boxes every base has
+// v15: each team stacks its own boxes (they all used the same ammo crates)
+function crateMat(label,bg,dk,fg,deco){const C=document.createElement('canvas');C.width=C.height=256;const g=C.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,256,256);
+ g.strokeStyle=dk;g.lineWidth=10;g.strokeRect(5,5,246,246);g.fillStyle=dk;g.fillRect(0,118,256,6);if(deco)deco(g);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
+ let fs=54;g.font='900 '+fs+'px Impact, Arial, sans-serif';while(g.measureText(label).width>220&&fs>20){fs-=4;g.font='900 '+fs+'px Impact, Arial, sans-serif';}g.fillText(label,128,170);
+ for(let i=0;i<500;i++){g.fillStyle='rgba(0,0,0,'+Math.random()*.06+')';g.fillRect(Math.random()*256,Math.random()*256,2,2);}
+ const t=new THREE.CanvasTexture(C);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=TexGen.aniso;return new THREE.MeshStandardMaterial({map:t,roughness:.7});}
+const CRATES={xandao:[crateMat('INQUÉRITO','#e8e2cc','#2563eb','#1d3f99',g=>{g.fillStyle='#2563eb';g.font='900 64px Impact, Arial';g.textAlign='center';g.fillText('§',128,70);}),crateMat('SIGILOSO','#d9d2b8','#b8231c','#b8231c')],
+ toguro:[crateMat('ENERGÉTICO','#111111','#f59e0b','#7cff3a',g=>{g.fillStyle='#f59e0b';g.font='900 80px Impact, Arial';g.textAlign='center';g.fillText('M',128,64);}),crateMat('WHEY 5KG','#f2f2f2','#111111','#111111')],
+ virginia:[crateMat('WEPINK','#ff4fa8','#ffd6ec','#ffffff'),crateMat('MAKE','#ffd6ec','#ff4fa8','#ff4fa8')]};
 const crateBeer=(()=>{const C=document.createElement('canvas');C.width=C.height=256;const g=C.getContext('2d');g.fillStyle='#b8231c';g.fillRect(0,0,256,256);
  g.fillStyle='#8e1913';for(let i=0;i<4;i++)for(let k=0;k<3;k++){g.beginPath();if(g.roundRect)g.roundRect(18+i*58,30+k*70,44,46,10);else g.rect(18+i*58,30+k*70,44,46);g.fill();}
  g.fillStyle='#5a2a10';for(let i=0;i<4;i++)for(let k=0;k<3;k++){g.beginPath();g.arc(40+i*58,53+k*70,15,0,7);g.fill();g.fillStyle='#e8c050';g.beginPath();g.arc(40+i*58,53+k*70,9,0,7);g.fill();g.fillStyle='#5a2a10';}
  g.fillStyle='rgba(255,255,255,.18)';g.fillRect(0,0,256,10);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,246,256,10);g.fillStyle='#fff';g.font='900 26px Impact, Arial, sans-serif';g.textAlign='center';g.fillText('CERVEJA',128,24);
  const t=new THREE.CanvasTexture(C);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=TexGen.aniso;return [new THREE.MeshStandardMaterial({map:t,roughness:.45,metalness:0})];})();
+CRATES.lula=crateBeer;
 [[7,-2],[-7,2],[2,7.5],[-2,-7.5],[8,8],[-8,-8]].forEach(([x,z])=>{crate(null,x,0,z,.8);crate(null,x+.2,.64,z+.1,.7);if(Math.random()<.5)crate(null,x+1.1,0,z,.75);});
 const barrelG=new THREE.CylinderGeometry(.34,.34,1,18);
 function barrel(x,z,fallen){const tint=pick([MAT.rust,PBR('steel',{color:0x5a6b3a,metalness:.4}),PBR('steel',{color:0x8a3a2a,metalness:.4})]);inst(barrelG,tint,null,x,fallen?.34:.5,z,fallen?Math.PI/2:0,rand(0,6),0);}
@@ -114,7 +128,7 @@ const wreckSmoke=new V3(-1.2,1.5,2.2);
 function pineGeo(seed){const parts=[],layers=5+seed%2,trunkH=1.3;const tr=new THREE.CylinderGeometry(.1,.2,trunkH+2.5,7);tr.translate(0,(trunkH+2.5)/2,0);parts.push({g:tr,col:new THREE.Color(0x5a4230)});
  for(let i=0;i<layers;i++){const t=i/(layers-1),r=lerp(1.9,.55,t)*(1+seed*.05),h=lerp(1.7,1.2,t),y=trunkH+i*.78;const c=new THREE.ConeGeometry(r,h,11,3,true),p=c.attributes.position,cl=new Float32Array(p.count*3);
   for(let k=0;k<p.count;k++){let x=p.getX(k),yy=p.getY(k),z=p.getZ(k);const f=(yy+h/2)/h,j=hj(x,yy+i,z+seed);if(f<.98){x*=1+j*.18;z*=1+hj(z,yy,x+i)*.18;}if(f<.02)yy-=(.15+.2*Math.abs(j));p.setXYZ(k,x,yy,z);
-   const sh=.5+.5*f;const base=new THREE.Color().setHSL(.28+seed*.01,.38,.17+seed*.015);cl.set([base.r*sh,base.g*sh,base.b*sh],k*3);}
+   const sh=.45+.75*f*f;const base=new THREE.Color().setHSL(.3+seed*.025,.5+seed*.04,.2+seed*.02);cl.set([base.r*sh,base.g*sh*1.05,base.b*sh],k*3);}
   c.setAttribute('color',new THREE.BufferAttribute(cl,3));smoothSeams(c);c.translate(0,y+h/2,0);parts.push({g:c});}
  return mergeGeos(parts);}
 function bushGeo(seed){const parts=[];for(let i=0;i<7;i++){const r=rand(.45,.8),g=new THREE.IcosahedronGeometry(r,2),p=g.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k),y=p.getY(k),z=p.getZ(k),j=1+hj(x,y,z+seed)*.16;p.setXYZ(k,x*j,y*j*.8,z*j);}
@@ -123,7 +137,7 @@ function bushGeo(seed){const parts=[];for(let i=0;i<7;i++){const r=rand(.45,.8),
 const needleS=TexGen.needles(),leafS=TexGen.leaves();
 const pineMat=new THREE.MeshStandardMaterial({vertexColors:true,map:needleS.map,bumpMap:needleS.bumpMap,bumpScale:2,roughness:.9,side:THREE.DoubleSide});
 const bushMat=new THREE.MeshStandardMaterial({vertexColors:true,map:leafS.map,bumpMap:leafS.bumpMap,bumpScale:2,roughness:.9});
-const pines=[0,1,2].map(pineGeo),bushes=[0,1].map(bushGeo);
+const pines=[0,1,2,3].map(pineGeo),bushes=[0,1].map(bushGeo);
 for(let i=0;i<95;i++){const a=rand(0,6.28),r=rand(33,75),s=rand(.9,1.6)*(r>50?1.3:1);inst(pick(pines),pineMat,null,Math.cos(a)*r,0,Math.sin(a)*r,0,rand(0,6),0,s,s*rand(.9,1.2),s);}
 for(let i=0;i<70;i++){const a=rand(0,6.28),r=rand(30,46),s=rand(.7,1.4);inst(pick(bushes),bushMat,null,Math.cos(a)*r,0,Math.sin(a)*r,0,rand(0,6),0,s);}
 for(let i=0;i<7;i++){const a=rand(0,6.28),r=rand(24,28),g=new THREE.Group();g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);g.rotation.y=rand(0,6);scene.add(g);inst(new THREE.CylinderGeometry(.08,.22,4,7),MAT.bark,g,0,2,0,rand(-.1,.1),0,rand(-.1,.1));for(let k=0;k<3;k++)inst(new THREE.CylinderGeometry(.03,.07,1.2,5),MAT.bark,g,0,1.8+k*.6,0,0,k*2.1,1.0+rand(-.2,.2));}
@@ -171,8 +185,8 @@ function makeBase(ti){const T=TEAMS[ti],g=new THREE.Group();g.position.set(T.pos
  for(let x=-2.25;x<=2.3;x+=.5)inst(tbox(.46,.05,2.6,1.2),MAT.planks,g,x,.03,.2);
  const S=[],spot=(name,x,z,ch,pd,y)=>S.push({name,lx:x,lz:z,y:y||0,coverHeight:ch,peekDir:pd}),brk=tbox(.76,.38,.42,1.6),glass=M(0x14181c,{metalness:.6,roughness:.25});
  const sub=(x,z,ry,par)=>{const v=new THREE.Group();v.position.set(x,0,z);v.rotation.y=ry||0;(par||g).add(v);v.updateMatrixWorld(true);return v;};
+ g.userData.crateMats=CRATES[T.key];
  if(ti===0){// LULA: ruined brick trench + wrecked pickup, red barricade cloth
-  g.userData.crateMats=crateBeer;
   const hs=[2,3,1,3,2];for(let c=0;c<5;c++)for(let r=0;r<hs[c];r++)add(bx(bar,MAT.brick,-2.1+c*.78+(r%2?.18:0),.2+r*.39,0,.76,.38,.46,1.6)).rotation.z=rand(-.05,.05);
   {const cg=new THREE.PlaneGeometry(1.9,.9,10,5),p=cg.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,Math.sin((y/.9+.5)*Math.PI)*.12+hj(x,y,1)*.03);}cg.computeVertexNormals();
    const clT=(()=>{const C=document.createElement('canvas');C.width=256;C.height=128;const q=C.getContext('2d');q.fillStyle='#c22a20';q.fillRect(0,0,256,128);for(let i=0;i<256;i+=4){q.fillStyle='rgba(0,0,0,'+(.04+Math.random()*.05)+')';q.fillRect(i,0,2,128);}

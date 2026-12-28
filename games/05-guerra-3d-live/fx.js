@@ -310,6 +310,20 @@
     screenTex.magFilter = THREE.LinearFilter;
   }
 
+  // v15 bloom: bright-pass at 1/4 resolution + separable blur; only highlights (sun, muzzle flashes, explosions, floodlights) glow
+  let bA = null, bB = null;
+  function ensureBloom() {
+    const s = renderer.getDrawingBufferSize(new THREE.Vector2()), w = Math.max(1, s.x >> 2), h = Math.max(1, s.y >> 2);
+    if (bA && bA.width === w && bA.height === h) return;
+    if (bA) { bA.dispose(); bB.dispose(); }
+    bA = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType }); bB = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType });
+  }
+  const brightMat = new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: null }, uTexel: { value: new THREE.Vector2() }, uThr: { value: 0.72 } }, depthTest: false, depthWrite: false, toneMapped: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: 'uniform sampler2D tDiffuse; uniform vec2 uTexel; uniform float uThr; varying vec2 vUv; void main(){ vec3 c = vec3(0.0); for(int x=-1;x<=1;x+=2) for(int y=-1;y<=1;y+=2) c += texture2D(tDiffuse, vUv + vec2(float(x), float(y)) * uTexel).rgb; c *= .25; float l = max(c.r, max(c.g, c.b)); c *= smoothstep(uThr, 1.0, l); gl_FragColor = vec4(c, 1.0); }' });
+  const blurMat = new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: null }, uDir: { value: new THREE.Vector2() } }, depthTest: false, depthWrite: false, toneMapped: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: 'uniform sampler2D tDiffuse; uniform vec2 uDir; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * .227; c += (texture2D(tDiffuse, vUv + uDir * 1.385).rgb + texture2D(tDiffuse, vUv - uDir * 1.385).rgb) * .316; c += (texture2D(tDiffuse, vUv + uDir * 3.23).rgb + texture2D(tDiffuse, vUv - uDir * 3.23).rgb) * .07; gl_FragColor = vec4(c, 1.0); }' });
   const postMat = new THREE.ShaderMaterial({
     uniforms: {
       tDiffuse: { value: null },
@@ -323,7 +337,9 @@
       uBlur: { value: 0 },
       uNeutral: { value: 0 },
       uTexel: { value: new THREE.Vector2(1 / 1080, 1 / 1920) },
-      uSharp: { value: 0.42 }
+      uSharp: { value: 0.42 },
+      tBloom: { value: null },
+      uBloom: { value: 0.55 }
     },
     depthTest: false, depthWrite: false, toneMapped: false,
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
@@ -340,6 +356,8 @@
       'uniform float uNeutral;',
       'uniform vec2 uTexel;',
       'uniform float uSharp;',
+      'uniform sampler2D tBloom;',
+      'uniform float uBloom;',
       'varying vec2 vUv;',
       'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
       'vec3 worldFromDepth(vec2 uv, float depth){',
@@ -394,9 +412,11 @@
       '  float scatter = exp(-sunDist * 3.2) * 0.07 * uSunVis;',
       '  col += vec3(1.0, 0.78, 0.50) * scatter;',
       // correcao de cor: sunny warm grade, more contrast and saturation, blue sky kept blue
+      '  col += texture2D(tBloom, uv).rgb * uBloom;',
       '  col = (col - 0.5) * 1.09 + 0.5;',
       '  float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));',
-      '  col = mix(vec3(luma), col, 1.16);',
+      '  col = mix(vec3(luma), col, 1.22);',
+      '  col = mix(col, col * col * (3.0 - 2.0 * col), 0.18);',
       '  col *= mix(vec3(1.035, 1.005, 0.955), vec3(0.88, 0.93, 1.08), uNight);',
       '  col = clamp(col, 0.0, 1.0);',
       '  vec2 vc = uv - 0.5;',
@@ -474,6 +494,14 @@
       currVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       const inv = currVP.clone().invert();
       const sp = sunScreen();
+      ensureBloom();
+      quad.material = brightMat; brightMat.uniforms.tDiffuse.value = screenTex; brightMat.uniforms.uTexel.value.set(1.5 / screenTex.image.width, 1.5 / screenTex.image.height);
+      brightMat.uniforms.uThr.value = 0.86 - night * 0.22;
+      renderer.setRenderTarget(bA); renderer.render(quadScene, quadCam);
+      quad.material = blurMat; blurMat.uniforms.tDiffuse.value = bA.texture; blurMat.uniforms.uDir.value.set(1.4 / bA.width, 0); renderer.setRenderTarget(bB); renderer.render(quadScene, quadCam);
+      blurMat.uniforms.tDiffuse.value = bB.texture; blurMat.uniforms.uDir.value.set(0, 1.4 / bA.height); renderer.setRenderTarget(bA); renderer.render(quadScene, quadCam);
+      postMat.uniforms.tBloom.value = bA.texture;
+      postMat.uniforms.uBloom.value = 0.45 + night * 0.35;
       postMat.uniforms.tDiffuse.value = screenTex;
       postMat.uniforms.tDepth.value = sceneRT.depthTexture;
       postMat.uniforms.uInvVP.value.copy(inv);
