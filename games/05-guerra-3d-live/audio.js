@@ -98,7 +98,7 @@ S.crowdShot=function(pos){if(!this.live()||!this.gap('crowd',38))return;try{GUN[
 // ---------- music: 3 real recorded war tracks (MP3) instead of the procedural synth score ----------
 // #tMus cycles OFF -> 1 EPICO (orchestral) -> 2 PESADAO (metal) -> 3 TATICO (dark death-march) -> OFF.
 // Each track = HTMLAudioElement -> MediaElementSource -> own gain (crossfade) -> music bus (LPF + gentle comp) -> master (mute-aware) -> limiter.
-const MTR=[null,{src:'sfx/music/war-epic.mp3',icon:'🎵',label:'1·ÉPICO'},{src:'sfx/music/war-heavy.mp3',icon:'🎸',label:'2·PESADO'},{src:'sfx/music/war-dark.mp3',icon:'🥁',label:'3·TÁTICO'}];
+const MTR=[null,{src:'sfx/music/war-epic.mp3',ic:'note',label:'1·ÉPICO'},{src:'sfx/music/war-heavy.mp3',ic:'bolt',label:'2·PESADO'},{src:'sfx/music/war-dark.mp3',ic:'drum',label:'3·TÁTICO'}];
 const mSaved=parseInt(P.get('music')||'0',10),MU={mode:mSaved>=1&&mSaved<=3?mSaved:0,on:false,started:false,boost:0,boostT:0,pl:[null,null,null,null],gain:[null,null,null,null],last:performance.now(),base:.5};
 MU.on=MU.mode>0;S.music=MU;S.musicTracks=MTR;
 S.musBus=function(){if(this.mus)return this.mus;const c=this.ctx,g=c.createGain(),lp=c.createBiquadFilter(),comp=c.createDynamicsCompressor();g.gain.value=0;lp.type='lowpass';lp.frequency.value=12000;

@@ -81,7 +81,8 @@ const puddleMat=new THREE.MeshStandardMaterial({color:0x2a2420,roughness:.04,met
 const puddles=[];function puddle(x,z,s){const p=mesh(new THREE.PlaneGeometry(1,1),puddleMat,scene,x,.012,z,s,s*rand(.6,1),1);p.rotation.set(-Math.PI/2,0,rand(0,6));p.castShadow=false;p.userData.s=p.scale.clone();puddles.push(p);return p;}
 function decal(mat,x,z,s){const p=mesh(new THREE.PlaneGeometry(1,1),mat,scene,x,.01,z,s,s,1);p.rotation.set(-Math.PI/2,0,rand(0,6));p.castShadow=false;return p;}
 function crater(x,z,R){const pts=[];for(let i=0;i<=10;i++){const t=i/10,r=R*(.55+t*.95);pts.push(new THREE.Vector2(r,Math.sin(Math.min(1,t*1.7)*Math.PI*.5)*.38*R*(1-t)*1.6));}
- const g=new THREE.LatheGeometry(pts,40);g.attributes.uv.array.forEach((v,i,a)=>{if(i%2===0)a[i]=v*R*4;});const c=mesh(g,MAT.mud,scene,x,0,z);c.rotation.y=rand(0,6);decal(scorchMat,x,z,R*2.3);if(Math.random()<.6)puddle(x+rand(-.3,.3),z+rand(-.3,.3),R*.9);}
+ pts.reverse();// v15: outer->inner profile so the rim faces up (it faced down: invisible from above and casting a black ring shadow)
+ const g=new THREE.LatheGeometry(pts,40);g.attributes.uv.array.forEach((v,i,a)=>{if(i%2===0)a[i]=v*R*4;});const c=mesh(g,MAT.mud,scene,x,0,z);c.rotation.y=rand(0,6);decal(scorchMat,x,z,R*1.9);if(Math.random()<.6)puddle(x+rand(-.3,.3),z+rand(-.3,.3),R*.9);}
 [[0,0,1.6],[-5.5,1.2,1.1],[5,-1.5,1.2],[1,6,1],[-1.5,-6,1.15],[7.5,5.5,.8],[-7,-5,.9],[3,-9,.7],[-3.5,8.5,.75]].forEach(([x,z,r])=>crater(x,z,r));
 for(let i=0;i<8;i++)puddle(rand(-18,18),rand(-18,18),rand(1,2.4));
 const coil=(()=>{const L=3.6,pts=[];for(let i=0;i<=400;i++){const t=i/400,a=t*Math.PI*2*16;pts.push(new V3(-L/2+t*L,.38+Math.sin(a)*.32,Math.cos(a)*.32));}return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),800,.012,4);})();

@@ -241,7 +241,7 @@
   beamB.position.set(18, 20, -10);
   mark('luz volumetrica');
 
-  const reflRT = new THREE.WebGLRenderTarget(512, 512, { type: THREE.HalfFloatType });
+  const reflRT = new THREE.WebGLRenderTarget(384, 384, { type: THREE.HalfFloatType });
   const reflCam = new THREE.PerspectiveCamera();
   const puddleFxMat = new THREE.ShaderMaterial({
     uniforms: {
@@ -301,8 +301,10 @@
     if (sceneRT && sceneRT.width === s.x && sceneRT.height === s.y) return;
     if (sceneRT) sceneRT.dispose();
     if (screenTex) screenTex.dispose();
-    sceneRT = new THREE.WebGLRenderTarget(s.x, s.y, { depthBuffer: true });
-    sceneRT.depthTexture = new THREE.DepthTexture(s.x, s.y);
+    // v15: depth only, at half resolution (it only feeds the light shafts and motion blur)
+    const hx = Math.max(1, s.x >> 1), hy = Math.max(1, s.y >> 1);
+    sceneRT = new THREE.WebGLRenderTarget(hx, hy, { depthBuffer: true });
+    sceneRT.depthTexture = new THREE.DepthTexture(hx, hy);
     screenTex = new THREE.FramebufferTexture(s.x, s.y);
     screenTex.minFilter = THREE.LinearFilter;
     screenTex.magFilter = THREE.LinearFilter;
@@ -355,13 +357,13 @@
       '    vec2 vel = (uv - prevUv) * uBlur;',
       '    float vlen = length(vel);',
       '    if (vlen > 0.006) {',
-      '      vel *= min(1.0, 0.004 / vlen);',
+      '      vel *= min(1.0, 0.0025 / vlen);',
       '      vec3 acc = col;',
       '      for (int i = 1; i <= 5; i++) {',
       '        float t = float(i) / 5.0;',
       '        acc += texture2D(tDiffuse, uv - vel * t).rgb;',
       '      }',
-      '      col = mix(col, acc / 6.0, 0.45);',
+      '      col = mix(col, acc / 6.0, 0.3);',
       '    }',
       '  }',
       // luz volumetrica (screen-space shafts): only sky pixels brighter than the haze contribute
@@ -400,6 +402,7 @@
     ].join('\n')
   });
 
+  const depthOnlyMat = new THREE.MeshDepthMaterial();
   const prevVP = new THREE.Matrix4();
   const currVP = new THREE.Matrix4();
   let lastT = performance.now();
@@ -440,15 +443,21 @@
       const night = (typeof Sky !== 'undefined' && Sky.night) ? Sky.night : 0;
       beamA.material.uniforms.uOpacity.value = 0.018 + night * 0.16;
       beamB.material.uniforms.uOpacity.value = 0.015 + night * 0.16;
-      if (frameN % 2 === 0) updateReflection();
+      // v15 perf: the shadow map is rendered once per frame (it used to be redrawn for every one of the 3 scene passes)
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = true;
+      if (frameN % 3 === 0) updateReflection();
       puddleFxMat.uniforms.uTime.value = now * 0.001;
       puddleFxMat.uniforms.uNight.value = night;
 
       ensureTargets();
-      // depth only
+      // depth only (cheap override material, no shading)
       renderer.setRenderTarget(sceneRT);
       renderer.clear();
+      const ovr = scene.overrideMaterial;
+      scene.overrideMaterial = depthOnlyMat;
       origRender(scene, camera);
+      scene.overrideMaterial = ovr;
       // original color pipeline, straight to the screen
       renderer.setRenderTarget(null);
       origRender(scene, camera);
