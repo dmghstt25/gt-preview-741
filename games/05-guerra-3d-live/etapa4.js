@@ -44,6 +44,8 @@ const _pets=pets;pets=function(ti,o){const r=_pets(ti,o);if(r)sayLine(ti,false,'
 function boneAdd(model,bone,obj,off){model.updateMatrixWorld(true);const mq=model.getWorldQuaternion(new Qt()),bq=bone.getWorldQuaternion(new Qt()),inv=mq.clone().invert().multiply(bq).invert();
  obj.quaternion.copy(inv);obj.position.copy(off||new V3()).applyQuaternion(inv);bone.add(obj);obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;}});return obj;}
 function gear(c){const K=c.kk;if(!K||K.e4)return;K.e4=1;K.c=c;const T=TEAMS[c.ti],tc=new THREE.Color(T.color),B=n=>K.model.getObjectByName(n);
+ if(K.q){const nb=n=>B((K.bn&&K.bn[n])||({head:'Head',spine:'Torso'})[n]||n);['upperarml','upperarmr','lowerarml','lowerarmr','head','spine'].forEach(n=>{const b=nb(n);if(b&&!K.rest.some(r=>r[0]===b))K.rest.push([b,b.position.clone(),b.quaternion.clone()]);});
+  K.ua=[nb('upperarml'),nb('upperarmr')];K.la=[nb('lowerarml'),nb('lowerarmr')];K.hd=nb('head');E4.gear++;return;}
  K.model.traverse(o=>{if(o.isMesh&&o.material&&!o.userData.e4){const n=o.name||(o.parent&&o.parent.name)||'';o.material.color.setHex(/Leg/i.test(n)?0x857a52:/Arm/i.test(n)?0x6d7a44:0x7b864e).lerp(tc,.1);}});
  const vestM=std(0xffffff,{map:camoTex,roughness:.92}),dk=std(0x23261c,{roughness:.85}),strap=std(0x17170f,{roughness:.8}),pouch=std(0x3b4128,{roughness:.9}),patch=std(T.color,{emissive:T.color,emissiveIntensity:.35});
  const ch=B('chest'),hips=B('hips'),mark=o=>{o.traverse(m=>m.userData.e4=1);return o;};
